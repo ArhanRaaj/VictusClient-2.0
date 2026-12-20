@@ -7,7 +7,7 @@ use freya::prelude::*;
 use oneclient_cluster::logs::parse_level;
 use oneclient_core::{LogKind, LogLevel};
 
-use crate::components::LogViewer;
+use crate::components::{LogViewer, stage_console_header};
 use crate::hooks::{
     invalidate_logs_queries, try_cluster_logs, use_cluster, use_cluster_logs, use_game_snapshot,
     use_log_action, use_upload_log,
@@ -104,7 +104,19 @@ impl Component for ProcessLogs {
         };
 
         cluster_content()
-            .child(body)
+            .child(
+                rect()
+                    .vertical()
+                    .width(Size::fill())
+                    .height(Size::fill())
+                    .spacing(14.)
+                    .child(stage_console_header(
+                        t("oneclient.cluster.process_logs.eyebrow"),
+                        t("oneclient.cluster.process_logs.headline"),
+                        t("oneclient.cluster.process_logs.subtitle"),
+                    ))
+                    .child(body),
+            )
             .maybe_child(
                 (*confirm.read())
                     .zip(dump_path.read().clone().or(output_path))

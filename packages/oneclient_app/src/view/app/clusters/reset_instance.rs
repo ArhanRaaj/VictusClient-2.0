@@ -1,6 +1,6 @@
 use freya::prelude::*;
 
-use crate::components::{Button, OverlayPopup};
+use crate::components::{Button, OverlayPopup, stage_eyebrow};
 use crate::hooks::{use_cluster, use_game_snapshot};
 use crate::i18n::{t, tf};
 use crate::theme::{colors, rounded, text_size};
@@ -78,12 +78,13 @@ impl Component for ResetInstanceModal {
                             .corner_radius(rounded(16.))
                             .background(colors::page_elevated())
                             .border(border_all_color(1., colors::component_border()))
+                            .child(stage_eyebrow(t("oneclient.clusters.reset.eyebrow")))
                             .child(
                                 label()
                                     .text(t("oneclient.clusters.reset.title"))
-                                    .font_size(text_size(18.))
+                                    .font_size(text_size(20.))
                                     .font_weight(FontWeight::SEMI_BOLD)
-                                    .color(colors::fg_primary()),
+                                    .color(colors::fg_strong()),
                             )
                             .child(
                                 label()

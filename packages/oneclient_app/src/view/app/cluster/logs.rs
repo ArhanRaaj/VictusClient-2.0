@@ -9,7 +9,7 @@ use oneclient_core::{LogFileInfo, LogKind, LogLevel, LogTrim};
 use crate::components::upload_mclogs::UploadToMclogs;
 use crate::components::{
     Button, Dropdown, Icon, IconType, LogViewer, OVERLAY_BASE_LEVEL, OverlayPopup, ScrollArea,
-    Segment, SegmentedControl, TextInput, open_folder_button,
+    Segment, SegmentedControl, TextInput, open_folder_button, stage_split_header,
 };
 use crate::hooks::{
     ClusterLogsQuery, LogAction, UploadLogKeys, UseLogAction, UseUploadLog,
@@ -251,6 +251,11 @@ impl Component for ClusterLogs {
             .width(Size::fill())
             .height(Size::fill())
             .spacing(12.)
+            .child(stage_split_header(
+                t("oneclient.cluster.logs.eyebrow"),
+                t("oneclient.cluster.logs.headline"),
+                t("oneclient.cluster.logs.subtitle"),
+            ))
             .child(top_bar(
                 files.clone(),
                 selected_info.clone(),

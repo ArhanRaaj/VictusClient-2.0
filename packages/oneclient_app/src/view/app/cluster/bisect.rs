@@ -6,7 +6,9 @@ use oneclient_core::{
     ConflictReport,
 };
 
-use crate::components::{Button, Icon, IconType, OverlayPopup, ScrollArea, progress_track};
+use crate::components::{
+    Button, Icon, IconType, OverlayPopup, ScrollArea, progress_track, stage_eyebrow,
+};
 use freya::query::UseMutation;
 
 use crate::Route;
@@ -1298,6 +1300,9 @@ impl Component for BisectQuestion {
                             .corner_radius(rounded(14.))
                             .background(colors::card())
                             .border(border_all_color(1., colors::component_border()))
+                            .child(stage_eyebrow(t(
+                                "oneclient.cluster.bisect.question.eyebrow",
+                            )))
                             .child(
                                 rect()
                                     .horizontal()
@@ -1312,9 +1317,9 @@ impl Component for BisectQuestion {
                                     .child(
                                         label()
                                             .text(title)
-                                            .font_size(text_size(16.))
+                                            .font_size(text_size(20.))
                                             .font_weight(FontWeight::SEMI_BOLD)
-                                            .color(colors::fg_primary()),
+                                            .color(colors::fg_strong()),
                                     ),
                             )
                             .child(

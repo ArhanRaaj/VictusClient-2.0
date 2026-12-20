@@ -5,7 +5,7 @@ use freya::router::RouterContext;
 
 use oneclient_core::settings::data_dir::{self, DataDirCheck};
 
-use crate::components::{IconType, onedrive_warning};
+use crate::components::onedrive_warning;
 use crate::hooks::{use_dispatch, use_launcher, use_onboarding_selection};
 use crate::i18n::t;
 use crate::routes::Route;

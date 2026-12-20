@@ -14,8 +14,8 @@ use oneclient_java::JavaRuntime;
 use crate::account_prompt::{load_account_prompt_skipped, save_account_prompt_skipped};
 use crate::components::{
     Button, ContextMenu, Dropdown, FileChoice, Icon, IconType, OverlayPopup, ScrollArea,
-    SwitchSide, TextInput, kebab_button, memory_field, pill_switch, settings_file_picker, toggle,
-    toggle_controlled, validate_number,
+    SwitchSide, TextInput, kebab_button, memory_field, pill_switch, settings_file_picker,
+    stage_badge, stage_banner, stage_eyebrow, toggle, toggle_controlled, validate_number,
 };
 use crate::hooks::{
     ClusterAction, available_bundles, java_runtimes, load_is_shared, load_setting_files,
@@ -37,9 +37,7 @@ use crate::view::app::clusters::{
     InstanceFacts, ResetInstanceModal,
 };
 use crate::view::app::launch_syncing;
-use crate::view::app::settings::{
-    section_header, settings_row, settings_row_danger, settings_row_disabled,
-};
+use crate::view::app::settings::{settings_row, settings_row_danger, settings_row_disabled};
 use oneclient_core::clusters::{DirTarget, rank_migration_sources, rank_migration_targets};
 
 use super::cluster_not_found;
@@ -56,6 +54,12 @@ const GAME_OPTIONS_INPUT_HEIGHT: f32 = 28.;
 #[derive(PartialEq)]
 pub struct ClusterSettings {
     pub cluster_id: i64,
+}
+
+fn stage_section(text: &'static str) -> Rect {
+    rect()
+        .padding(Gaps::new(20., 0., 6., 2.))
+        .child(stage_eyebrow(text))
 }
 
 impl Component for ClusterSettings {
@@ -118,7 +122,7 @@ impl Component for ClusterSettings {
         let mod_loader = !cluster.lacks_mod_loader();
         let loader_section: Vec<Element> = if mod_loader {
             vec![
-                section_header(t("oneclient.cluster.settings.section.loader")).into_element(),
+                stage_section(t("oneclient.cluster.settings.section.loader")).into_element(),
                 LoaderRow {
                     cluster_id,
                     loader,
@@ -218,7 +222,7 @@ impl Component for ClusterSettings {
 
         let modpack_section: Vec<Element> = if cluster.linked_modpack_hash.is_some() {
             vec![
-                section_header(t("oneclient.cluster.settings.section.modpack")).into_element(),
+                stage_section(t("oneclient.cluster.settings.section.modpack")).into_element(),
                 ModpackUpdateRow { cluster_id }.into_element(),
                 ModpackRepairRow { cluster_id }.into_element(),
             ]
@@ -234,7 +238,13 @@ impl Component for ClusterSettings {
                     .height(Size::fill())
                     .scrollbar_gutter(true)
                     .spacing(4.)
-                    .child(section_header(t(
+                    .child(stage_banner(
+                        t("oneclient.cluster.settings.eyebrow"),
+                        t("oneclient.cluster.settings.headline"),
+                        t("oneclient.cluster.settings.subtitle"),
+                        stage_badge(format!("{} {}", cluster.mc_loader, cluster.mc_version)),
+                    ))
+                    .child(stage_section(t(
                         "oneclient.cluster.settings.section.instance",
                     )))
                     .child(instance_row)
@@ -255,7 +265,7 @@ impl Component for ClusterSettings {
                     )
                     .child(AccountPromptRow { cluster_id }.into_element())
                     .append_children(sync_row)
-                    .child(section_header(t(
+                    .child(stage_section(t(
                         "oneclient.cluster.settings.section.sharing",
                     )))
                     .child(
@@ -272,7 +282,7 @@ impl Component for ClusterSettings {
                         }
                         .into_element(),
                     )
-                    .child(section_header(t(
+                    .child(stage_section(t(
                         "oneclient.cluster.settings.section.content",
                     )))
                     .child(profile_row(
@@ -289,11 +299,11 @@ impl Component for ClusterSettings {
                     .append_children(take_bundles_row)
                     .append_children(copy_mod_files_row)
                     .append_children(migrate_row)
-                    .child(section_header(t(
+                    .child(stage_section(t(
                         "oneclient.cluster.settings.section.shortcut",
                     )))
                     .child(ShortcutRow { cluster_id }.into_element())
-                    .child(section_header(t("oneclient.cluster.settings.section.game")))
+                    .child(stage_section(t("oneclient.cluster.settings.section.game")))
                     .child(profile_row(
                         generation,
                         "ToggleRow",
@@ -330,7 +340,7 @@ impl Component for ClusterSettings {
                     .append_children(graphics_backend_row)
                     .append_children(game_options_row)
                     .append_children(loader_section)
-                    .child(section_header(t("oneclient.cluster.settings.section.java")))
+                    .child(stage_section(t("oneclient.cluster.settings.section.java")))
                     .child(profile_row(
                         generation,
                         "JavaRow",
@@ -357,7 +367,7 @@ impl Component for ClusterSettings {
                         "LaunchEnv",
                         text_row(cluster_id, TextField::LaunchEnv, &profile, &global),
                     ))
-                    .child(section_header(t(
+                    .child(stage_section(t(
                         "oneclient.cluster.settings.section.process",
                     )))
                     .child(profile_row(
@@ -377,7 +387,7 @@ impl Component for ClusterSettings {
                     ))
                     .append_children(modpack_section)
                     .child(imported_section)
-                    .child(section_header(t(
+                    .child(stage_section(t(
                         "oneclient.cluster.settings.section.repair",
                     )))
                     .child(VerifyFilesRow { cluster_id }.into_element())

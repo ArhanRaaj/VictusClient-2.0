@@ -14,9 +14,7 @@ type MetaMap = HashMap<String, oneclient_content::packages::CachedPackageMeta>;
 use crate::routes::Route;
 use crate::theme::{colors, rounded, text_size};
 use crate::ui::{border_all_color, fixed_grid};
-use crate::view::onboarding::{
-    bundle_taken, onboarding_nav, onboarding_slide, pkg_key, step_heading,
-};
+use crate::view::onboarding::{bundle_taken, onboarding_nav, onboarding_slide, pkg_key};
 
 mod row;
 use row::{CARD_GRID_H, GRID_GAP, OnboardingModCard, empty_hint};

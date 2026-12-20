@@ -20,7 +20,7 @@ use crate::view::app::{
 };
 use crate::view::onboarding::{
     UNCREATED_CLUSTER, bundle_taken, is_default_file, onboarding_nav, onboarding_slide,
-    step_heading, version_chip,
+    version_chip,
 };
 
 type MetaMap = HashMap<String, oneclient_content::packages::CachedPackageMeta>;

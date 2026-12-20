@@ -1,4 +1,3 @@
-use freya::animation::*;
 use freya::prelude::*;
 
 use crate::theme::{colors, rounded, text_size};
@@ -28,7 +27,7 @@ pub fn stage_eyebrow(text: impl Into<String>) -> Rect {
         )
 }
 
-pub fn stage_title(text: impl Into<String>, size: f32) -> Label {
+fn stage_title(text: impl Into<String>, size: f32) -> Label {
     label()
         .text(text.into())
         .font_size(text_size(size))
@@ -37,7 +36,7 @@ pub fn stage_title(text: impl Into<String>, size: f32) -> Label {
         .color(colors::fg_strong())
 }
 
-pub fn stage_subtitle(text: impl Into<String>) -> Label {
+fn stage_subtitle(text: impl Into<String>) -> Label {
     label()
         .text(text.into())
         .font_size(text_size(16.))
@@ -242,30 +241,6 @@ pub fn stage_card() -> Rect {
         .border(border_all_color(1., colors::component_border()))
 }
 
-/// Big number with a caption, used in stat rails and summary tiles.
-pub fn stage_metric(value: impl Into<String>, caption: impl Into<String>) -> Rect {
-    rect()
-        .vertical()
-        .spacing(2.)
-        .padding(Gaps::new(14., 16., 14., 16.))
-        .corner_radius(rounded(14.))
-        .background(colors::component_bg())
-        .border(border_all_color(1., colors::component_border()))
-        .child(
-            label()
-                .text(value.into())
-                .font_size(text_size(28.))
-                .font_weight(FontWeight::BOLD)
-                .color(colors::fg_strong()),
-        )
-        .child(
-            label()
-                .text(caption.into())
-                .font_size(text_size(12.))
-                .color(colors::fg_secondary()),
-        )
-}
-
 /// Small brand-tinted pill for state labels.
 pub fn stage_badge(text: impl Into<String>) -> Rect {
     rect()
@@ -283,44 +258,4 @@ pub fn stage_badge(text: impl Into<String>) -> Rect {
                 .letter_spacing(1.2)
                 .color(colors::brand()),
         )
-}
-
-pub fn stage_rule() -> Rect {
-    rect()
-        .width(Size::fill())
-        .height(Size::px(1.))
-        .background(colors::component_border())
-}
-
-/// Fades and slides its children in whenever `dep` changes (version / instance switch).
-#[derive(PartialEq)]
-pub struct StageSwap {
-    pub dep: i64,
-    pub children: Vec<Element>,
-}
-
-impl StageSwap {
-    pub fn new(dep: i64, children: Vec<Element>) -> Self {
-        Self { dep, children }
-    }
-}
-
-impl Component for StageSwap {
-    fn render(&self) -> impl IntoElement {
-        let swap = use_animation_with_dependencies(&self.dep, |conf, _| {
-            conf.on_creation(OnCreation::Run);
-            conf.on_change(OnChange::Rerun);
-            AnimNum::new(0., 1.)
-                .time(320)
-                .ease(Ease::Out)
-                .function(Function::Cubic)
-        });
-        let p = swap.get().value();
-        rect()
-            .width(Size::fill())
-            .height(Size::fill())
-            .offset_x((1.0 - p) * 22.0)
-            .opacity(0.35 + 0.65 * p)
-            .children(self.children.clone())
-    }
 }

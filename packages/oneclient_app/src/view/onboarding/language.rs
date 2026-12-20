@@ -1,6 +1,6 @@
 use freya::prelude::*;
 
-use crate::components::{IconType, ScrollArea};
+use crate::components::ScrollArea;
 use crate::hooks::{
     Actions, has_migration_data, use_dispatch, use_migration, use_onboarding_selection,
     use_settings_snapshot,

@@ -1,6 +1,6 @@
 use freya::prelude::*;
 
-use crate::components::{Button, Icon, IconType, OverlayPopup, ScrollArea, Spinner};
+use crate::components::{Button, Icon, IconType, OverlayPopup, ScrollArea, Spinner, stage_eyebrow};
 use crate::i18n::t;
 use crate::theme::{colors, rounded, text_size};
 use crate::ui::border_all_color;
@@ -135,14 +135,7 @@ fn header(
                 .vertical()
                 .width(Size::flex(1.0))
                 .spacing(5.)
-                .maybe_child(eyebrow.map(|eyebrow| {
-                    label()
-                        .text(eyebrow)
-                        .font_size(text_size(11.))
-                        .font_weight(FontWeight::MEDIUM)
-                        .letter_spacing(1.6)
-                        .color(colors::fg_secondary())
-                }))
+                .maybe_child(eyebrow.map(|eyebrow| stage_eyebrow(eyebrow).into_element()))
                 .child(
                     label()
                         .text(title)

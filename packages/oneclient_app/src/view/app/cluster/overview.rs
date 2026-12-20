@@ -4,7 +4,6 @@ use crate::components::ScrollArea;
 use crate::hooks::{try_cluster_analytics, use_cluster_analytics};
 use crate::i18n::{t, tf};
 use crate::layout::cluster_content;
-use crate::theme::{colors, text_size};
 use crate::ui::centered_note;
 use crate::view::app::{analytics_body, analytics_placeholder};
 

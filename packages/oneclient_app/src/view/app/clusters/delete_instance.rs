@@ -1,7 +1,7 @@
 use freya::prelude::*;
 use freya::router::RouterContext;
 
-use crate::components::{Button, OverlayPopup};
+use crate::components::{Button, OverlayPopup, stage_eyebrow};
 use crate::hooks::{
     ClusterAction, use_active_cluster_id, use_cluster, use_cluster_mutation, use_game_snapshot,
 };
@@ -74,12 +74,13 @@ impl Component for DeleteInstanceModal {
                             .corner_radius(rounded(16.))
                             .background(colors::page_elevated())
                             .border(border_all_color(1., colors::component_border()))
+                            .child(stage_eyebrow(t("oneclient.clusters.delete.eyebrow")))
                             .child(
                                 label()
                                     .text(t("oneclient.clusters.delete.title"))
-                                    .font_size(text_size(18.))
+                                    .font_size(text_size(20.))
                                     .font_weight(FontWeight::SEMI_BOLD)
-                                    .color(colors::fg_primary()),
+                                    .color(colors::fg_strong()),
                             )
                             .child(
                                 label()

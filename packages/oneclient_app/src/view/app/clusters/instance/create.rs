@@ -311,7 +311,7 @@ impl Component for CreateInstanceModal {
 
         shell(Shell {
             rail: wizard_rail(wizard, &picks),
-            eyebrow: None,
+            eyebrow: Some(t("oneclient.clusters.instance.create.eyebrow").to_string()),
             title: title.to_string(),
             subtitle,
             body: steps::body(wizard, &picks),
