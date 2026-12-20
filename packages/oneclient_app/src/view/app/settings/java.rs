@@ -3,16 +3,18 @@ use std::path::Path;
 use freya::prelude::*;
 use oneclient_java::{JavaRuntime, JavaVendor, is_launcher_managed};
 
-use super::settings_page;
+use super::{settings_page, settings_split};
 use crate::Route;
-use crate::components::{Button, Icon, IconType, JavaInstallManager, OverlayPopup, ScrollArea};
+use crate::components::{
+    Button, Icon, IconType, JavaInstallManager, OverlayPopup, ScrollArea, stage_eyebrow,
+    stage_split_header,
+};
 use crate::hooks::{Actions, java_runtimes, use_dispatch, use_java_runtimes};
 use crate::i18n::t;
 use crate::invalidate_java_queries;
 use crate::layout::SearchItem;
 use crate::theme::{colors, rounded, text_size};
 use crate::ui::border_all_color;
-use crate::view::app::settings::section_header;
 
 #[derive(PartialEq)]
 pub struct SettingsJava;
@@ -27,14 +29,22 @@ impl Component for SettingsJava {
         let pending_remove = use_state(|| None::<PendingRemove>);
 
         let mut shell = settings_page()
-            .child(section_header(t(
-                "oneclient.settings.java.section.add_runtime",
-            )))
-            .child(AddRow { show_manager }.into_element())
-            .child(section_header(t(
-                "oneclient.settings.java.section.installed_runtimes",
-            )))
-            .child(runtimes_table(runtimes, pending_remove));
+            .child(stage_split_header(
+                t("oneclient.settings.java.eyebrow"),
+                t("oneclient.settings.java.header.title"),
+                t("oneclient.settings.java.header.subtitle"),
+            ))
+            .child(settings_split(
+                vec![
+                    stage_eyebrow(t("oneclient.settings.java.section.installed_runtimes"))
+                        .into_element(),
+                    runtimes_table(runtimes, pending_remove).into_element(),
+                ],
+                vec![
+                    stage_eyebrow(t("oneclient.settings.java.section.add_runtime")).into_element(),
+                    AddRow { show_manager }.into_element(),
+                ],
+            ));
 
         if *show_manager.read() {
             shell = shell.child(

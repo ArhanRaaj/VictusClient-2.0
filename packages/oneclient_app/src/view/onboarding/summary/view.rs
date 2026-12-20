@@ -167,20 +167,22 @@ pub(super) fn summary_view(
                 .content(Content::Flex)
                 .child(
                     rect()
-                        .width(Size::flex(1.0))
-                        .height(Size::fill())
-                        .center()
-                        .padding(Gaps::new_all(48.))
-                        .child(onboarding_illustration(IconType::OnboardingComplete)),
-                )
-                .child(
-                    rect()
                         .vertical()
                         .width(Size::flex(1.0))
                         .height(Size::fill())
                         .content(Content::Flex)
-                        .padding(Gaps::new(48., 80., 24., 24.))
+                        .padding(Gaps::new(40., 40., 24., 24.))
                         .child(content),
+                )
+                .child(
+                    rect()
+                        .width(Size::flex(1.0))
+                        .height(Size::fill())
+                        .center()
+                        .padding(Gaps::new_all(48.))
+                        .corner_radius(crate::theme::rounded(24.))
+                        .background(colors::brand().with_a(16))
+                        .child(onboarding_illustration(IconType::OnboardingComplete)),
                 ),
         ))
         .child(

@@ -61,6 +61,7 @@ mod segmented_control;
 mod settings_files;
 mod spinner;
 mod splash_curtain;
+mod stage;
 mod status_bar;
 mod tab_bar;
 mod text_input;
@@ -157,6 +158,11 @@ pub use segmented_control::{Segment, SegmentedControl};
 pub use settings_files::{FileChoice, file_choice_header, note, settings_file_picker};
 pub use spinner::{Spinner, centered_spinner};
 pub use splash_curtain::SplashCurtain;
+pub use stage::{
+    StageSwap, stage_badge, stage_banner, stage_card, stage_console_header, stage_eyebrow,
+    stage_hero, stage_hero_row, stage_metric, stage_panel, stage_rule, stage_split_header,
+    stage_subtitle, stage_title,
+};
 pub use status_bar::StatusBar;
 pub use tab_bar::{TabBar, TabItem};
 pub use text_input::{TextInput, submit_on_enter, validate_memory, validate_number};

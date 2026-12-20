@@ -246,6 +246,113 @@ pub(crate) fn onboarding_page(
         .into_element()
 }
 
+/// Centered single-column stage for short steps, without the illustration panel.
+pub(crate) fn onboarding_page_centered(
+    content: impl IntoElement,
+    nav: impl IntoElement,
+) -> impl IntoElement {
+    let size = *Platform::get().current_window().root_size.read();
+    let scrollable = onboarding_needs_scroll(size.width, size.height);
+    let column = rect()
+        .vertical()
+        .width(Size::fill())
+        .max_width(Size::px(780.))
+        .spacing(18.)
+        .child(content);
+    let body = rect()
+        .width(Size::fill())
+        .height(Size::fill())
+        .horizontal()
+        .main_align(Alignment::Center)
+        .padding(Gaps::new(28., 40., 20., 40.))
+        .child(
+            rect()
+                .vertical()
+                .width(Size::fill())
+                .max_width(Size::px(780.))
+                .content(Content::Flex)
+                .child(if scrollable {
+                    ScrollView::new()
+                        .width(Size::fill())
+                        .height(Size::fill())
+                        .child(column)
+                        .into_element()
+                } else {
+                    rect()
+                        .vertical()
+                        .width(Size::fill())
+                        .main_align(Alignment::Center)
+                        .child(column)
+                        .into_element()
+                }),
+        )
+        .into_element();
+    onboarding_frame(body, nav, scrollable)
+}
+
+/// Wide editorial/document layout: no illustration panel, content capped at 980px.
+pub(crate) fn onboarding_page_wide(
+    content: impl IntoElement,
+    nav: impl IntoElement,
+) -> impl IntoElement {
+    let size = *Platform::get().current_window().root_size.read();
+    let compact = size.width < COMPACT_PAGE_WIDTH;
+    let scrollable = onboarding_needs_scroll(size.width, size.height);
+    let (pad_x, pad_top) = if compact { (40., 16.) } else { (72., 44.) };
+    let column = rect()
+        .vertical()
+        .width(Size::fill())
+        .max_width(Size::px(980.))
+        .spacing(18.)
+        .child(content);
+    let body = rect()
+        .width(Size::fill())
+        .height(Size::fill())
+        .horizontal()
+        .main_align(Alignment::Center)
+        .padding(Gaps::new(pad_top, pad_x, 20., pad_x))
+        .child(
+            rect()
+                .vertical()
+                .width(Size::fill())
+                .max_width(Size::px(980.))
+                .content(Content::Flex)
+                .child(if scrollable {
+                    ScrollView::new()
+                        .width(Size::fill())
+                        .height(Size::fill())
+                        .child(column)
+                        .into_element()
+                } else {
+                    rect()
+                        .vertical()
+                        .width(Size::fill())
+                        .main_align(Alignment::Center)
+                        .child(column)
+                        .into_element()
+                }),
+        )
+        .into_element();
+    onboarding_frame(body, nav, scrollable)
+}
+
+fn onboarding_frame(body: Element, nav: impl IntoElement, scrollable: bool) -> impl IntoElement {
+    rect()
+        .vertical()
+        .width(Size::fill())
+        .height(Size::fill())
+        .content(Content::Flex)
+        .child(onboarding_slide(body))
+        .maybe_child(scrollable.then(|| {
+            rect()
+                .width(Size::fill())
+                .height(Size::px(1.))
+                .background(colors::component_border())
+                .into_element()
+        }))
+        .child(nav)
+}
+
 pub(crate) fn onboarding_illustration(icon: IconType) -> impl IntoElement {
     Icon::new(icon).size(220.).color(colors::brand())
 }

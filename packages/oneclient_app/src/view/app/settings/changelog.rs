@@ -39,10 +39,12 @@ impl Component for SettingsChangelog {
         if changelog_is_loading(&query) {
             return settings_page()
                 .child(
-                    label()
-                        .text(t("oneclient.settings.changelog.loading"))
-                        .font_size(text_size(14.))
-                        .color(colors::fg_secondary()),
+                    crate::components::stage_panel().child(
+                        label()
+                            .text(t("oneclient.settings.changelog.loading"))
+                            .font_size(text_size(14.))
+                            .color(colors::fg_secondary()),
+                    ),
                 )
                 .into_element();
         }
@@ -50,26 +52,63 @@ impl Component for SettingsChangelog {
         if let Some(error) = changelog_error(&query) {
             return settings_page()
                 .child(
-                    label()
-                        .text(tf("oneclient.settings.changelog.load_failed", &[&error]))
-                        .font_size(text_size(14.))
-                        .color(colors::fg_secondary()),
+                    crate::components::stage_panel().child(
+                        label()
+                            .text(tf("oneclient.settings.changelog.load_failed", &[&error]))
+                            .font_size(text_size(14.))
+                            .color(colors::fg_secondary()),
+                    ),
                 )
                 .into_element();
         }
 
         let entries = changelog_entries(&query).unwrap_or_default();
+        let count = entries.len();
 
         settings_page()
+            .child(crate::components::stage_eyebrow(t(
+                "oneclient.settings.changelog.eyebrow",
+            )))
             .children(entries.into_iter().enumerate().map(|(i, entry)| {
                 let current = entry.version == installed_version;
-                ReleaseCard {
-                    version: entry.version,
-                    current,
-                    body: entry.body,
-                    initially_open: i == 0,
-                }
-                .into_element()
+                let last = i + 1 == count;
+                rect()
+                    .horizontal()
+                    .width(Size::fill())
+                    .cross_align(Alignment::Start)
+                    .spacing(12.)
+                    .child(
+                        rect()
+                            .vertical()
+                            .width(Size::px(14.))
+                            .cross_align(Alignment::Center)
+                            .child(
+                                rect()
+                                    .width(Size::px(10.))
+                                    .height(Size::px(10.))
+                                    .corner_radius(rounded(999.))
+                                    .background(if current {
+                                        colors::brand()
+                                    } else {
+                                        colors::component_border()
+                                    }),
+                            )
+                            .maybe_child((!last).then(|| {
+                                rect()
+                                    .width(Size::px(2.))
+                                    .height(Size::px(56.))
+                                    .background(colors::component_border())
+                            })),
+                    )
+                    .child(
+                        ReleaseCard {
+                            version: entry.version,
+                            current,
+                            body: entry.body,
+                            initially_open: i == 0,
+                        }
+                        .into_element(),
+                    )
             }))
             .into_element()
     }
@@ -115,11 +154,23 @@ impl Component for ReleaseCard {
 
         rect()
             .vertical()
-            .width(Size::fill())
+            .width(Size::flex(1.0))
             .spacing(8.)
-            .padding(Gaps::new_symmetric(12., 16.))
-            .corner_radius(rounded(12.))
-            .background(colors::page_elevated())
+            .padding(Gaps::new_symmetric(14., 18.))
+            .corner_radius(rounded(14.))
+            .background(if self.current {
+                colors::brand().with_a(18)
+            } else {
+                colors::page_elevated()
+            })
+            .border(crate::ui::border_all_color(
+                1.,
+                if self.current {
+                    colors::brand().with_a(110)
+                } else {
+                    colors::component_border()
+                },
+            ))
             .child(
                 rect()
                     .horizontal()

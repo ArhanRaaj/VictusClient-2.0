@@ -4,7 +4,7 @@ use freya::router::*;
 use oneclient_common::parse_mc_version;
 use oneclient_content::packages::ContentType;
 
-use crate::components::{Button, Icon, IconType, TabBar, TabItem};
+use crate::components::{Button, Icon, IconType, TabBar, TabItem, stage_eyebrow};
 use crate::hooks::{
     cluster_content_items, query_is_loading, use_bisect, use_cluster, use_cluster_content,
     use_dispatch, use_game_snapshot, use_launcher, use_version_metadata,
@@ -353,19 +353,14 @@ fn cluster_header(
                 .width(Size::flex(1.0))
                 .main_align(Alignment::Center)
                 .spacing(6.)
+                .child(stage_eyebrow(subtitle))
                 .child(
                     label()
                         .text(title)
-                        .font_size(text_size(28.))
+                        .font_size(text_size(36.))
+                        .line_height(1.05)
                         .font_weight(FontWeight::BOLD)
-                        .color(colors::fg_primary()),
-                )
-                .child(
-                    label()
-                        .text(subtitle)
-                        .font_size(text_size(12.))
-                        .font_weight(FontWeight::MEDIUM)
-                        .color(colors::fg_secondary()),
+                        .color(colors::fg_strong()),
                 ),
         )
         .child(

@@ -293,25 +293,31 @@ impl Component for LogViewer {
 }
 
 fn toolbar(title: String, actions: Option<Element>) -> impl IntoElement {
-    let has_actions = actions.is_some();
     let row = rect()
         .horizontal()
         .width(Size::fill())
         .cross_align(Alignment::Center)
         .content(Content::Flex)
-        .padding(if has_actions {
-            Gaps::new(10., 14., 10., 20.)
-        } else {
-            Gaps::new(12., 20., 0., 20.)
-        })
-        .spacing(16.)
+        .padding(Gaps::new_symmetric(12., 16.))
+        .spacing(12.)
+        .corner_radius(crate::theme::rounded(12.))
+        .background(colors::page_elevated())
+        .border(crate::ui::border_all_color(1., colors::component_border()))
+        .child(
+            rect()
+                .width(Size::px(8.))
+                .height(Size::px(8.))
+                .corner_radius(crate::theme::rounded(999.))
+                .background(colors::brand()),
+        )
         .maybe_child((!title.is_empty()).then(|| {
             label()
                 .text(title)
-                .font_size(text_size(18.))
-                .font_weight(FontWeight::SEMI_BOLD)
+                .font_family(crate::theme::mono_font())
+                .font_size(text_size(14.))
+                .font_weight(FontWeight::BOLD)
                 .max_lines(1)
-                .color(colors::fg_primary())
+                .color(colors::fg_strong())
                 .into_element()
         }))
         .maybe_child(
@@ -322,7 +328,6 @@ fn toolbar(title: String, actions: Option<Element>) -> impl IntoElement {
         .vertical()
         .width(Size::fill())
         .child(row)
-        .maybe_child(has_actions.then(crate::ui::divider))
         .into_element()
 }
 

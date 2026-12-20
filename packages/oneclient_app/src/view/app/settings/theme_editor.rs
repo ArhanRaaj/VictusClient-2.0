@@ -3,7 +3,7 @@ use std::time::Duration;
 use freya::prelude::*;
 use freya::router::RouterContext;
 
-use super::{section_header, settings_page, settings_row};
+use super::{settings_page, settings_row};
 use crate::components::{
     Button, ColorPicker, Dropdown, IconType, Segment, SegmentedControl, TextInput, toggle,
 };
@@ -125,7 +125,7 @@ impl Component for SettingsThemeEditor {
                         Segment::new(true).label(t("oneclient.settings.appearance.theme.light")),
                     ),
             ))
-            .child(section_header("Colors"))
+            .child(crate::components::stage_eyebrow("Colors"))
             .child(color_row(
                 draft,
                 IconType::LayoutTop,
@@ -175,7 +175,7 @@ impl Component for SettingsThemeEditor {
                 "Primary buttons and highlights, unless you set an accent color.",
                 |palette| &mut palette.accent,
             ))
-            .child(section_header("Borders"))
+            .child(crate::components::stage_eyebrow("Borders"))
             .child(border_color_row(draft))
             .child(border_opacity_row(draft))
             .child(settings_row(
@@ -188,7 +188,7 @@ impl Component for SettingsThemeEditor {
                         .map(|(label, scale)| Segment::new(*scale).label(*label)),
                 ),
             ))
-            .child(section_header("Fonts"))
+            .child(crate::components::stage_eyebrow("Fonts"))
             .child(font_row(
                 [dark, light],
                 IconType::ParagraphWrap,

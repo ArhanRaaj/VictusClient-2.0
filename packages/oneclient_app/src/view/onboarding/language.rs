@@ -10,9 +10,7 @@ use crate::routes::Route;
 use crate::theme::{colors, rounded, text_size};
 use crate::translations;
 use crate::ui::border_all_color;
-use crate::view::onboarding::{
-    onboarding_illustration, onboarding_nav, onboarding_page, step_heading,
-};
+use crate::view::onboarding::{onboarding_nav, step_heading};
 
 const LIST_MAX_H: f32 = 360.;
 
@@ -64,8 +62,7 @@ impl Component for OnboardingLanguage {
             )
             .into_element();
 
-        onboarding_page(
-            onboarding_illustration(IconType::OnboardingLanguage),
+        crate::view::onboarding::onboarding_page_centered(
             content,
             onboarding_nav(Some(back), Route::OnboardingAccount {}, true),
         )

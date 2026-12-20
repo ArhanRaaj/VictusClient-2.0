@@ -566,7 +566,8 @@ impl Component for OnboardingBundlePicker {
                     .content(Content::Flex)
                     .padding(Gaps::new(40., 80., 12., 80.))
                     .spacing(16.)
-                    .child(step_heading(
+                    .child(crate::components::stage_hero(
+                        t("oneclient.onboarding.bundle_picker.eyebrow"),
                         t("oneclient.onboarding.bundle_picker.title"),
                         t("oneclient.onboarding.bundle_picker.subtitle"),
                     ))

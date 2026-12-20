@@ -162,7 +162,8 @@ impl Component for OnboardingBundles {
                     .content(Content::Flex)
                     .padding(Gaps::new(40., 80., 12., 80.))
                     .spacing(16.)
-                    .child(step_heading(
+                    .child(crate::components::stage_split_header(
+                        t("oneclient.onboarding.bundles.eyebrow"),
                         t("oneclient.onboarding.bundles.title"),
                         t("oneclient.onboarding.bundles.subtitle"),
                     ))

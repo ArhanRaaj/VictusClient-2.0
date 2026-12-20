@@ -156,10 +156,11 @@ fn hero(
         .width(Size::fill())
         .content(Content::Flex)
         .cross_align(Alignment::Center)
-        .spacing(16.)
-        .padding(Gaps::new_all(16.))
-        .corner_radius(rounded(12.))
-        .background(colors::page_elevated())
+        .spacing(18.)
+        .padding(Gaps::new_all(20.))
+        .corner_radius(rounded(20.))
+        .background(colors::brand().with_a(18))
+        .border(crate::ui::border_all_color(1., colors::brand().with_a(96)))
         .child(model_frame(account.as_ref().map(|account| account.id)))
         .child(
             rect()
@@ -170,21 +171,17 @@ fn hero(
                     rect()
                         .vertical()
                         .width(Size::fill())
-                        .spacing(2.)
-                        .child(
-                            label()
-                                .text(t("oneclient.settings.accounts.hero.active_account"))
-                                .font_size(text_size(11.))
-                                .font_weight(FontWeight::MEDIUM)
-                                .color(colors::fg_secondary()),
-                        )
+                        .spacing(5.)
+                        .child(crate::components::stage_eyebrow(t(
+                            "oneclient.settings.accounts.hero.active_account",
+                        )))
                         .child(
                             label()
                                 .text(name)
-                                .font_size(text_size(24.))
-                                .font_weight(FontWeight::SEMI_BOLD)
+                                .font_size(text_size(32.))
+                                .font_weight(FontWeight::BOLD)
                                 .max_lines(1)
-                                .color(colors::fg_primary()),
+                                .color(colors::fg_strong()),
                         )
                         .child(
                             label()

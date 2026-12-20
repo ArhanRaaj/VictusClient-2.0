@@ -1,12 +1,46 @@
 use freya::prelude::*;
 
-use super::settings_page;
+use super::{settings_grid, settings_page};
 use crate::Route;
-use crate::components::{IconType, TextInput};
+use crate::components::{Icon, IconType, TextInput, stage_card, stage_eyebrow};
 use crate::hooks::{use_dispatch, use_settings_snapshot};
 use crate::i18n::t;
 use crate::layout::SearchItem;
-use crate::view::app::settings::{resettable, section_header, settings_row};
+use crate::theme::{colors, text_size};
+use crate::view::app::settings::resettable;
+
+fn api_card(
+    icon: IconType,
+    title: &'static str,
+    description: String,
+    control: impl IntoElement,
+) -> Rect {
+    stage_card()
+        .spacing(10.)
+        .child(
+            rect()
+                .horizontal()
+                .width(Size::fill())
+                .cross_align(Alignment::Center)
+                .spacing(10.)
+                .child(Icon::new(icon).size(18.).color(colors::brand()))
+                .child(
+                    label()
+                        .text(title)
+                        .font_size(text_size(15.))
+                        .font_weight(FontWeight::BOLD)
+                        .color(colors::fg_strong()),
+                ),
+        )
+        .child(
+            label()
+                .text(description)
+                .font_size(text_size(12.))
+                .line_height(1.4)
+                .color(colors::fg_secondary()),
+        )
+        .child(control)
+}
 
 fn normalize(value: &str) -> Option<String> {
     let trimmed = value.trim();
@@ -67,71 +101,84 @@ impl Component for SettingsApis {
         });
 
         settings_page()
-            .child(section_header(t(
+            .child(stage_eyebrow(t(
                 "oneclient.settings.apis.section.providers",
             )))
-            .child(settings_row(
-                IconType::Key01,
-                "Modrinth",
-                t("oneclient.settings.apis.modrinth_key.description"),
-                resettable(
-                    TextInput::new(modrinth_key)
-                        .placeholder(t("oneclient.common.optional"))
-                        .width(Size::px(220.)),
-                    modrinth_key,
-                    String::new(),
-                ),
+            .child(settings_grid(
+                2,
+                vec![
+                    api_card(
+                        IconType::Key01,
+                        "Modrinth",
+                        t("oneclient.settings.apis.modrinth_key.description").into(),
+                        resettable(
+                            TextInput::new(modrinth_key)
+                                .placeholder(t("oneclient.common.optional"))
+                                .width(Size::px(220.)),
+                            modrinth_key,
+                            String::new(),
+                        ),
+                    )
+                    .into_element(),
+                    api_card(
+                        IconType::Key01,
+                        "CurseForge",
+                        t("oneclient.settings.apis.curseforge_key.description").into(),
+                        resettable(
+                            TextInput::new(curseforge_key)
+                                .placeholder(t("oneclient.common.default"))
+                                .width(Size::px(220.)),
+                            curseforge_key,
+                            String::new(),
+                        ),
+                    )
+                    .into_element(),
+                ],
             ))
-            .child(settings_row(
-                IconType::Key01,
-                "CurseForge",
-                t("oneclient.settings.apis.curseforge_key.description"),
-                resettable(
-                    TextInput::new(curseforge_key)
-                        .placeholder(t("oneclient.common.default"))
-                        .width(Size::px(220.)),
-                    curseforge_key,
-                    String::new(),
-                ),
-            ))
-            .child(section_header(t(
-                "oneclient.settings.apis.section.advanced",
-            )))
-            .child(settings_row(
-                IconType::Globe01,
-                t("oneclient.settings.apis.custom_endpoint.title"),
-                t("oneclient.settings.apis.custom_endpoint.description"),
-                resettable(
-                    TextInput::new(custom_api_endpoint)
-                        .placeholder(t("oneclient.common.default"))
-                        .width(Size::px(220.)),
-                    custom_api_endpoint,
-                    String::new(),
-                ),
-            ))
-            .child(settings_row(
-                IconType::Globe01,
-                t("oneclient.settings.apis.meta_url_base.title"),
-                t("oneclient.settings.apis.meta_url_base.description"),
-                resettable(
-                    TextInput::new(custom_meta_url_base)
-                        .placeholder(t("oneclient.common.default"))
-                        .width(Size::px(220.)),
-                    custom_meta_url_base,
-                    String::new(),
-                ),
-            ))
-            .child(settings_row(
-                IconType::Globe01,
-                t("oneclient.settings.apis.custom_plus_endpoint.title"),
-                t("oneclient.settings.apis.custom_plus_endpoint.description"),
-                resettable(
-                    TextInput::new(custom_plus_endpoint)
-                        .placeholder(t("oneclient.common.default"))
-                        .width(Size::px(220.)),
-                    custom_plus_endpoint,
-                    String::new(),
-                ),
+            .child(stage_eyebrow(t("oneclient.settings.apis.section.advanced")))
+            .child(settings_grid(
+                1,
+                vec![
+                    api_card(
+                        IconType::Globe01,
+                        t("oneclient.settings.apis.custom_endpoint.title"),
+                        t("oneclient.settings.apis.custom_endpoint.description").into(),
+                        resettable(
+                            TextInput::new(custom_api_endpoint)
+                                .placeholder(t("oneclient.common.default"))
+                                .width(Size::px(260.)),
+                            custom_api_endpoint,
+                            String::new(),
+                        ),
+                    )
+                    .into_element(),
+                    api_card(
+                        IconType::Globe01,
+                        t("oneclient.settings.apis.meta_url_base.title"),
+                        t("oneclient.settings.apis.meta_url_base.description").into(),
+                        resettable(
+                            TextInput::new(custom_meta_url_base)
+                                .placeholder(t("oneclient.common.default"))
+                                .width(Size::px(260.)),
+                            custom_meta_url_base,
+                            String::new(),
+                        ),
+                    )
+                    .into_element(),
+                    api_card(
+                        IconType::Globe01,
+                        t("oneclient.settings.apis.custom_plus_endpoint.title"),
+                        t("oneclient.settings.apis.custom_plus_endpoint.description").into(),
+                        resettable(
+                            TextInput::new(custom_plus_endpoint)
+                                .placeholder(t("oneclient.common.default"))
+                                .width(Size::px(260.)),
+                            custom_plus_endpoint,
+                            String::new(),
+                        ),
+                    )
+                    .into_element(),
+                ],
             ))
             .into_element()
     }

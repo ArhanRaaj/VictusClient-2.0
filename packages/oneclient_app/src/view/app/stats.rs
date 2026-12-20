@@ -46,23 +46,13 @@ impl Component for Stats {
 }
 
 fn header() -> Element {
-    rect()
-        .vertical()
-        .spacing(2.)
-        .child(
-            label()
-                .text(t("oneclient.stats.title"))
-                .font_size(text_size(32.))
-                .font_weight(FontWeight::BOLD)
-                .color(colors::fg_primary()),
-        )
-        .child(
-            label()
-                .text(t("oneclient.stats.description"))
-                .font_size(text_size(13.))
-                .color(colors::fg_secondary()),
-        )
-        .into_element()
+    crate::components::stage_banner(
+        t("oneclient.stats.eyebrow"),
+        t("oneclient.stats.title"),
+        t("oneclient.stats.description"),
+        crate::components::stage_badge(t("oneclient.stats.badge")),
+    )
+    .into_element()
 }
 
 fn loading_state() -> Element {

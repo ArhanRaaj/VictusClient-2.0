@@ -100,6 +100,21 @@ impl SettingsTab {
         }
     }
 
+    fn description(self) -> &'static str {
+        match self {
+            Self::MinecraftSettings => t("oneclient.settings.shell.desc.minecraft"),
+            Self::Accounts => t("oneclient.settings.shell.desc.accounts"),
+            Self::LauncherSettings => t("oneclient.settings.shell.desc.launcher"),
+            Self::Java => t("oneclient.settings.shell.desc.java"),
+            Self::Storage => t("oneclient.settings.shell.desc.storage"),
+            Self::Appearance => t("oneclient.settings.shell.desc.appearance"),
+            Self::Apis => t("oneclient.settings.shell.desc.apis"),
+            Self::Language => t("oneclient.settings.shell.desc.language"),
+            Self::DeveloperOptions => t("oneclient.settings.shell.desc.developer"),
+            Self::Changelog => t("oneclient.settings.shell.desc.changelog"),
+        }
+    }
+
     fn icon(self) -> IconType {
         match self {
             Self::MinecraftSettings => IconType::Sliders04,
@@ -236,6 +251,7 @@ impl Component for SettingsShell {
                     .spacing(24.)
                     .child(content_header(
                         active.label().to_string(),
+                        active.description(),
                         search,
                         header_width,
                     ))
@@ -256,15 +272,31 @@ impl Component for SettingsShell {
     }
 }
 
-fn content_header(title: String, search: State<String>, mut width: State<f32>) -> impl IntoElement {
+fn content_header(
+    title: String,
+    description: &'static str,
+    search: State<String>,
+    mut width: State<f32>,
+) -> impl IntoElement {
     let search_width = search_width_for(*width.read());
 
     rect()
         .horizontal()
         .width(Size::fill())
         .content(Content::Flex)
-        .cross_align(Alignment::Center)
-        .spacing(12.)
+        .cross_align(Alignment::End)
+        .spacing(16.)
+        .padding(Gaps::new(0., 0., 14., 0.))
+        .border(
+            Border::new()
+                .fill(colors::component_border())
+                .width(BorderWidth {
+                    top: 0.,
+                    right: 0.,
+                    bottom: 1.,
+                    left: 0.,
+                }),
+        )
         .on_sized(move |event: Event<SizedEventData>| {
             let next = event.data().area.width();
             if (*width.peek() - next).abs() > 0.5 {
@@ -272,13 +304,30 @@ fn content_header(title: String, search: State<String>, mut width: State<f32>) -
             }
         })
         .child(
-            label()
-                .text(title)
-                .font_size(text_size(30.))
-                .font_weight(FontWeight::SEMI_BOLD)
-                .max_lines(1)
+            rect()
+                .vertical()
                 .width(Size::flex(1.0))
-                .color(colors::fg_primary()),
+                .spacing(6.)
+                .child(crate::components::stage_eyebrow(t(
+                    "oneclient.settings.shell.eyebrow",
+                )))
+                .child(
+                    label()
+                        .text(title)
+                        .font_size(text_size(38.))
+                        .line_height(1.05)
+                        .font_weight(FontWeight::BOLD)
+                        .max_lines(1)
+                        .color(colors::fg_strong()),
+                )
+                .child(
+                    label()
+                        .text(description)
+                        .font_size(text_size(13.))
+                        .line_height(1.4)
+                        .max_lines(2)
+                        .color(colors::fg_secondary()),
+                ),
         )
         .child(search_box(search, search_width))
 }
@@ -441,6 +490,21 @@ fn sidebar(active: SettingsTab, changelog_unread: bool) -> impl IntoElement {
                 .width(Size::fill())
                 .height(Size::flex(1.0))
                 .spacing(16.)
+                .child(
+                    rect()
+                        .vertical()
+                        .width(Size::fill())
+                        .spacing(4.)
+                        .padding(Gaps::new(0., 0., 8., 4.))
+                        .child(crate::components::stage_eyebrow("VictusClient 2.0"))
+                        .child(
+                            label()
+                                .text(t("oneclient.settings.shell.wordmark"))
+                                .font_size(text_size(20.))
+                                .font_weight(FontWeight::BOLD)
+                                .color(colors::fg_strong()),
+                        ),
+                )
                 .children(groups().into_iter().map(|group| {
                     rect()
                         .vertical()
@@ -579,7 +643,7 @@ impl Component for SidebarItem {
         let route = tab.route();
 
         let background = if active {
-            colors::page_elevated()
+            colors::brand().with_a(28)
         } else if *hovering.read() {
             colors::ghost_overlay()
         } else {
@@ -598,6 +662,13 @@ impl Component for SidebarItem {
             .padding(Gaps::new_symmetric(0., 12.))
             .corner_radius(rounded(7.))
             .background(background)
+            .maybe_child(active.then(|| {
+                rect()
+                    .width(Size::px(3.))
+                    .height(Size::px(16.))
+                    .corner_radius(rounded(999.))
+                    .background(colors::brand())
+            }))
             .a11y_id(a11y_id)
             .a11y_focusable(true)
             .a11y_role(AccessibilityRole::Button)
@@ -619,7 +690,11 @@ impl Component for SidebarItem {
             );
         }
 
-        el.child(Icon::new(tab.icon()).size(18.).color(colors::fg_primary()))
+        el.child(Icon::new(tab.icon()).size(18.).color(if active {
+            colors::brand()
+        } else {
+            colors::fg_primary()
+        }))
             .child(
                 rect()
                     .horizontal()
@@ -630,7 +705,16 @@ impl Component for SidebarItem {
                         label()
                             .text(tab.label())
                             .font_size(text_size(14.))
-                            .color(colors::fg_primary()),
+                            .font_weight(if active {
+                                FontWeight::BOLD
+                            } else {
+                                FontWeight::NORMAL
+                            })
+                            .color(if active {
+                                colors::fg_strong()
+                            } else {
+                                colors::fg_primary()
+                            }),
                     )
                     .maybe_child(has_dot.then(notification_dot)),
             )

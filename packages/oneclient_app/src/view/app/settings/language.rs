@@ -1,14 +1,14 @@
 use freya::prelude::*;
 
-use super::settings_page;
+use super::{settings_grid, settings_page};
 use crate::Route;
-use crate::components::{Icon, IconType};
+use crate::components::{Icon, IconType, stage_eyebrow};
 use crate::hooks::{Actions, use_dispatch, use_settings_snapshot};
 use crate::i18n::{t, tf};
 use crate::layout::SearchItem;
 use crate::theme::{colors, rounded, text_size};
 use crate::translations;
-use crate::view::app::settings::section_header;
+use crate::ui::border_all_color;
 
 #[derive(PartialEq)]
 pub struct SettingsLanguage;
@@ -18,14 +18,19 @@ impl Component for SettingsLanguage {
         let current = use_settings_snapshot().settings.language;
         let dispatch = use_dispatch();
 
-        settings_page()
-            .child(section_header(t(
-                "oneclient.settings.language.section.available",
-            )))
-            .children(translations::choices().into_iter().map(|code| {
+        let tiles: Vec<Element> = translations::choices()
+            .into_iter()
+            .map(|code| {
                 let is_selected = code == current;
                 language_row(code, is_selected, dispatch.clone()).into_element()
-            }))
+            })
+            .collect();
+
+        settings_page()
+            .child(stage_eyebrow(t(
+                "oneclient.settings.language.section.available",
+            )))
+            .child(settings_grid(2, tiles))
             .into_element()
     }
 }
@@ -35,14 +40,19 @@ fn language_row(code: Option<String>, is_selected: bool, dispatch: Actions) -> i
     let coverage = translations::coverage(code.as_deref());
 
     rect()
-        .horizontal()
+        .vertical()
         .width(Size::fill())
-        .content(Content::Flex)
-        .cross_align(Alignment::Center)
-        .spacing(16.)
-        .padding(Gaps::new_symmetric(12., 16.))
-        .corner_radius(rounded(12.))
-        .background(colors::page_elevated())
+        .spacing(4.)
+        .padding(Gaps::new_all(16.))
+        .corner_radius(rounded(14.))
+        .background(if is_selected {
+            colors::brand().with_a(24)
+        } else {
+            colors::page_elevated()
+        })
+        .maybe(is_selected, |el| {
+            el.border(border_all_color(1., colors::brand().with_a(120)))
+        })
         .cursor(CursorIcon::Pointer)
         .on_press(move |_| {
             let code = code.clone();
@@ -50,38 +60,44 @@ fn language_row(code: Option<String>, is_selected: bool, dispatch: Actions) -> i
         })
         .child(
             rect()
-                .vertical()
-                .width(Size::flex(1.0))
-                .spacing(2.)
+                .horizontal()
+                .width(Size::fill())
+                .cross_align(Alignment::Center)
+                .spacing(8.)
                 .child(
                     label()
                         .text(native)
-                        .font_size(text_size(16.))
-                        .font_weight(FontWeight::SEMI_BOLD)
-                        .color(colors::fg_primary()),
+                        .width(Size::flex(1.0))
+                        .font_size(text_size(18.))
+                        .font_weight(FontWeight::BOLD)
+                        .color(colors::fg_strong()),
                 )
-                .maybe_child((!english.is_empty()).then(|| {
-                    label()
-                        .text(english)
-                        .font_size(text_size(12.))
-                        .color(colors::fg_secondary())
+                .maybe_child(is_selected.then(|| {
+                    Icon::new(IconType::Check)
+                        .size(18.)
+                        .color(colors::brand())
                         .into_element()
                 })),
         )
+        .maybe_child((!english.is_empty()).then(|| {
+            label()
+                .text(english)
+                .font_size(text_size(12.))
+                .color(colors::fg_secondary())
+                .into_element()
+        }))
         .maybe_child(coverage.map(|percentage| {
             label()
                 .text(tf(
                     "oneclient.onboarding.language.localized",
                     &[&percentage],
                 ))
-                .font_size(text_size(13.))
-                .color(colors::fg_secondary())
-                .into_element()
-        }))
-        .maybe_child(is_selected.then(|| {
-            Icon::new(IconType::Check)
-                .size(20.)
-                .color(colors::brand())
+                .font_size(text_size(12.))
+                .color(if is_selected {
+                    colors::brand()
+                } else {
+                    colors::fg_secondary()
+                })
                 .into_element()
         }))
         .into_element()

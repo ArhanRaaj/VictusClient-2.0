@@ -11,9 +11,7 @@ use crate::i18n::t;
 use crate::routes::Route;
 use crate::theme::{colors, rounded, text_size};
 use crate::ui::border_all_color;
-use crate::view::onboarding::{
-    onboarding_illustration, onboarding_nav, onboarding_page, step_heading,
-};
+use crate::view::onboarding::{onboarding_nav, onboarding_page_wide, step_heading};
 
 #[derive(PartialEq)]
 pub struct OnboardingAccount;
@@ -87,8 +85,7 @@ impl Component for OnboardingAccount {
             })
             .into_element();
 
-        let page = onboarding_page(
-            onboarding_illustration(IconType::OnboardingAccount),
+        let page = onboarding_page_wide(
             content,
             onboarding_nav(
                 Some(Route::OnboardingLanguage {}),

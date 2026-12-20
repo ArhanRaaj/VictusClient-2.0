@@ -134,7 +134,13 @@ impl Component for SettingsMinecraft {
         });
 
         let page = settings_page()
-            .child(section_header(t(
+            .child(crate::components::stage_banner(
+                t("oneclient.settings.minecraft.eyebrow"),
+                t("oneclient.settings.minecraft.header.title"),
+                t("oneclient.settings.minecraft.header.subtitle"),
+                crate::components::stage_badge("Minecraft"),
+            ))
+            .child(crate::components::stage_eyebrow(t(
                 "oneclient.settings.minecraft.section.game",
             )))
             .child(settings_row(
@@ -298,7 +304,7 @@ impl Component for SettingsMinecraft {
         let page = if gpus.read().is_empty() {
             page
         } else {
-            page.child(section_header(t(
+            page.child(crate::components::stage_eyebrow(t(
                 "oneclient.settings.minecraft.section.graphics",
             )))
             .child(settings_row(

@@ -6,10 +6,11 @@ use oneclient_core::relocate::RelocationPlan;
 use oneclient_core::settings::{LaunchBehaviour, LauncherSettings, data_dir};
 use oneclient_core::storage::format_bytes;
 
-use super::{resettable, section_header, settings_page, settings_row};
+use super::{resettable, settings_columns, settings_page, settings_row};
 use crate::Route;
 use crate::components::{
-    Button, Dropdown, Icon, IconType, OverlayPopup, onedrive_warning, open_folder_button, toggle,
+    Button, Dropdown, Icon, IconType, OverlayPopup, onedrive_warning, open_folder_button,
+    stage_badge, stage_banner, stage_eyebrow, toggle,
 };
 use crate::hooks::{
     Actions, DiscardLeftoversKeys, mutation_error, mutation_is_running, try_leftovers,
@@ -123,17 +124,15 @@ impl Component for SettingsLauncher {
             })
             .text(t("oneclient.settings.launcher.terms.review"));
 
-        settings_page()
-            .child(section_header(t(
-                "oneclient.settings.launcher.section.general",
-            )))
-            .child(settings_row(
+        let general: Vec<Element> = vec![
+            settings_row(
                 IconType::Link03,
                 t("oneclient.settings.launcher.discord_rpc.title"),
                 t("oneclient.settings.launcher.discord_rpc.description"),
                 resettable(toggle(discord_rpc), discord_rpc, defaults.discord_enabled),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::DownloadCloud02,
                 t("oneclient.settings.launcher.cloud_sync.title"),
                 t("oneclient.settings.launcher.cloud_sync.description"),
@@ -142,8 +141,9 @@ impl Component for SettingsLauncher {
                     cloud_sync,
                     defaults.cloud_sync.unwrap_or(false),
                 ),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::AlertTriangle,
                 t("oneclient.settings.launcher.crash_reporting.title"),
                 t("oneclient.settings.launcher.crash_reporting.description"),
@@ -152,8 +152,9 @@ impl Component for SettingsLauncher {
                     crash_reporting,
                     defaults.crash_reporting,
                 ),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::Maximize01,
                 t("oneclient.settings.launcher.start_maximized.title"),
                 t("oneclient.settings.launcher.start_maximized.description"),
@@ -162,17 +163,18 @@ impl Component for SettingsLauncher {
                     start_maximized,
                     defaults.start_maximized,
                 ),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::File02,
                 t("oneclient.settings.launcher.terms.title"),
                 consent_summary,
                 review_terms,
-            ))
-            .child(section_header(t(
-                "oneclient.settings.launcher.section.system",
-            )))
-            .child(settings_row(
+            )
+            .into_element(),
+        ];
+        let system: Vec<Element> = vec![
+            settings_row(
                 IconType::Eye,
                 t("oneclient.settings.launcher.launch_behaviour.title"),
                 t("oneclient.settings.launcher.launch_behaviour.description"),
@@ -181,8 +183,9 @@ impl Component for SettingsLauncher {
                     launch_behaviour,
                     defaults.launch_behaviour,
                 ),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::Terminal,
                 t("oneclient.settings.launcher.open_game_log.title"),
                 t("oneclient.settings.launcher.open_game_log.description"),
@@ -191,8 +194,9 @@ impl Component for SettingsLauncher {
                     open_game_log,
                     defaults.open_game_log_on_launch,
                 ),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::Moon01,
                 t("oneclient.settings.launcher.close_behaviour.title"),
                 t("oneclient.settings.launcher.close_behaviour.description"),
@@ -201,8 +205,9 @@ impl Component for SettingsLauncher {
                     run_in_background,
                     defaults.run_in_background,
                 ),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::LayoutTop,
                 t("oneclient.settings.launcher.tray_icon.title"),
                 t("oneclient.settings.launcher.tray_icon.description"),
@@ -211,8 +216,30 @@ impl Component for SettingsLauncher {
                     show_tray_icon,
                     defaults.show_tray_icon,
                 ),
+            )
+            .into_element(),
+        ];
+
+        settings_page()
+            .child(stage_banner(
+                t("oneclient.settings.launcher.eyebrow"),
+                t("oneclient.settings.launcher.header.title"),
+                t("oneclient.settings.launcher.header.subtitle"),
+                stage_badge("VictusClient 2.0"),
             ))
-            .child(section_header(t(
+            .child(settings_columns(
+                std::iter::once(
+                    stage_eyebrow(t("oneclient.settings.launcher.section.general")).into_element(),
+                )
+                .chain(general)
+                .collect(),
+                std::iter::once(
+                    stage_eyebrow(t("oneclient.settings.launcher.section.system")).into_element(),
+                )
+                .chain(system)
+                .collect(),
+            ))
+            .child(stage_eyebrow(t(
                 "oneclient.settings.launcher.section.folders",
             )))
             .child(DataFolder.into_element())

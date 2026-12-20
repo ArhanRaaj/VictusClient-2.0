@@ -15,7 +15,7 @@ use crate::platform::open_url;
 use crate::routes::Route;
 use crate::theme::{colors, rounded, text_size};
 use crate::ui::border_all_color;
-use crate::view::onboarding::{onboarding_illustration, onboarding_page, step_heading};
+use crate::view::onboarding::{onboarding_page_wide, step_heading};
 
 #[derive(Clone, Copy, PartialEq)]
 enum LegalTab {
@@ -131,11 +131,7 @@ impl Component for OnboardingTerms {
         rect()
             .width(Size::fill())
             .height(Size::fill())
-            .child(onboarding_page(
-                onboarding_illustration(IconType::OnboardingTerms),
-                content,
-                nav,
-            ))
+            .child(onboarding_page_wide(content, nav))
             .maybe_child(modal)
     }
 }

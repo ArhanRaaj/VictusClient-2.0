@@ -691,6 +691,7 @@ impl Component for PackageManager {
         let package_type = self.package_type;
         let cluster_id = self.cluster_id;
         let content_type = self.content_type;
+        let title = self.title;
 
         warm_dependencies(cluster_id);
 
@@ -1008,6 +1009,7 @@ impl Component for PackageManager {
             .vertical()
             .width(Size::fill())
             .height(Size::fill())
+            .child(content_stage_header(content_type, title, items.len()))
             .child(toolbar_bar(
                 &tabs,
                 active_idx,
@@ -1045,6 +1047,54 @@ impl Component for PackageManager {
                 .notices(notices),
             )
             .maybe_child(delete_dialog)
+    }
+}
+
+/// Launch Stage header for the per-instance content pages. Each content type gets its
+/// own header shape so Mods, Shaders, Textures, Worlds and Data packs read differently.
+fn content_stage_header(content_type: ContentType, title: &'static str, count: usize) -> Element {
+    let (eyebrow, subtitle) = match content_type {
+        ContentType::Mod => (
+            t("oneclient.cluster.stage.mods.eyebrow"),
+            t("oneclient.cluster.stage.mods.subtitle"),
+        ),
+        ContentType::Shader => (
+            t("oneclient.cluster.stage.shaders.eyebrow"),
+            t("oneclient.cluster.stage.shaders.subtitle"),
+        ),
+        ContentType::ResourcePack => (
+            t("oneclient.cluster.stage.textures.eyebrow"),
+            t("oneclient.cluster.stage.textures.subtitle"),
+        ),
+        ContentType::World => (
+            t("oneclient.cluster.stage.worlds.eyebrow"),
+            t("oneclient.cluster.stage.worlds.subtitle"),
+        ),
+        ContentType::DataPack => (
+            t("oneclient.cluster.stage.datapacks.eyebrow"),
+            t("oneclient.cluster.stage.datapacks.subtitle"),
+        ),
+        _ => (
+            t("oneclient.cluster.stage.content.eyebrow"),
+            t("oneclient.cluster.stage.content.subtitle"),
+        ),
+    };
+    let count_badge =
+        crate::components::stage_badge(tf("oneclient.cluster.stage.count", &[&count]));
+    match content_type {
+        ContentType::Mod => {
+            crate::components::stage_banner(eyebrow, title, subtitle, count_badge).into_element()
+        }
+        ContentType::World => {
+            crate::components::stage_hero_row(eyebrow, title, subtitle, count_badge).into_element()
+        }
+        ContentType::Shader | ContentType::DataPack => {
+            crate::components::stage_split_header(eyebrow, title, subtitle).into_element()
+        }
+        ContentType::ResourcePack => {
+            crate::components::stage_hero_row(eyebrow, title, subtitle, count_badge).into_element()
+        }
+        _ => crate::components::stage_hero(eyebrow, title, subtitle).into_element(),
     }
 }
 

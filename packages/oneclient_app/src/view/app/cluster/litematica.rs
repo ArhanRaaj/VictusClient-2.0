@@ -166,11 +166,19 @@ impl Component for ClusterLitematica {
                             .cross_align(Alignment::Center)
                             .child(
                                 rect().width(Size::flex(1.0)).child(
-                                    label()
-                                        .text(t("oneclient.cluster.litematica.title"))
-                                        .font_size(text_size(20.))
-                                        .font_weight(FontWeight::SEMI_BOLD)
-                                        .color(colors::fg_primary()),
+                                    rect()
+                                        .vertical()
+                                        .spacing(4.)
+                                        .child(crate::components::stage_eyebrow(t(
+                                            "oneclient.cluster.litematica.eyebrow",
+                                        )))
+                                        .child(
+                                            label()
+                                                .text(t("oneclient.cluster.litematica.title"))
+                                                .font_size(text_size(26.))
+                                                .font_weight(FontWeight::BOLD)
+                                                .color(colors::fg_strong()),
+                                        ),
                                 ),
                             )
                             .child(

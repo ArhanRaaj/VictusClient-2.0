@@ -106,36 +106,67 @@ fn hero(report: &StorageReport, refresh: Element) -> impl IntoElement {
         t("oneclient.settings.storage.nothing_to_free").to_string()
     };
 
+    let used_fraction = if report.total_bytes > 0 {
+        ((report.total_bytes.saturating_sub(reclaimable)) as f32 / report.total_bytes as f32)
+            .clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+
     rect()
-        .horizontal()
+        .vertical()
         .width(Size::fill())
-        .content(Content::Flex)
-        .cross_align(Alignment::Center)
-        .spacing(16.)
-        .padding(Gaps::new_symmetric(20., 16.))
-        .corner_radius(rounded(12.))
+        .spacing(14.)
+        .padding(Gaps::new(22., 24., 22., 24.))
+        .corner_radius(rounded(20.))
         .background(colors::page_elevated())
+        .border(crate::ui::border_all_color(1., colors::component_border()))
         .child(
             rect()
-                .vertical()
-                .width(Size::flex(1.0))
-                .spacing(2.)
+                .horizontal()
+                .width(Size::fill())
+                .content(Content::Flex)
+                .cross_align(Alignment::Center)
+                .spacing(16.)
                 .child(
-                    label()
-                        .text(format_bytes(report.total_bytes))
-                        .font_size(text_size(28.))
-                        .font_weight(FontWeight::BOLD)
-                        .color(colors::fg_primary()),
+                    rect()
+                        .vertical()
+                        .width(Size::flex(1.0))
+                        .spacing(4.)
+                        .child(crate::components::stage_eyebrow(t(
+                            "oneclient.settings.storage.overview",
+                        )))
+                        .child(
+                            label()
+                                .text(format_bytes(report.total_bytes))
+                                .font_size(text_size(40.))
+                                .font_weight(FontWeight::BOLD)
+                                .color(colors::fg_strong()),
+                        )
+                        .child(label().text(subtitle).font_size(text_size(13.)).color(
+                            if reclaimable > 0 {
+                                colors::brand()
+                            } else {
+                                colors::fg_secondary()
+                            },
+                        )),
                 )
-                .child(label().text(subtitle).font_size(text_size(12.)).color(
-                    if reclaimable > 0 {
-                        colors::brand()
-                    } else {
-                        colors::fg_secondary()
-                    },
-                )),
+                .child(refresh),
         )
-        .child(refresh)
+        .child(
+            rect()
+                .width(Size::fill())
+                .height(Size::px(8.))
+                .corner_radius(rounded(999.))
+                .background(colors::component_bg())
+                .child(
+                    rect()
+                        .width(Size::percent(used_fraction * 100.))
+                        .height(Size::fill())
+                        .corner_radius(rounded(999.))
+                        .background(colors::brand()),
+                ),
+        )
         .into_element()
 }
 

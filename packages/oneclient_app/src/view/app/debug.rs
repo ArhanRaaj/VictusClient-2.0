@@ -50,23 +50,13 @@ impl Component for Debug {
             .child(
                 ScrollArea::new()
                     .height(Size::fill())
-                    .child(
-                        rect()
-                            .vertical()
-                            .child(
-                                label()
-                                    .text("Debug")
-                                    .font_size(text_size(32.))
-                                    .font_weight(FontWeight::BOLD)
-                                    .color(colors::fg_primary()),
-                            )
-                            .child(
-                                label()
-                                    .text("The end user won't really be looking at this page.")
-                                    .font_size(text_size(13.))
-                                    .color(colors::fg_secondary()),
-                            ),
-                    )
+                    .child(rect().vertical().width(Size::fill()).spacing(8.).child(
+                        crate::components::stage_console_header(
+                            "victusclient --debug",
+                            "Debug console",
+                            "The end user won't really be looking at this page.",
+                        ),
+                    ))
                     .child(divider())
                     .child(section(
                         "Settings",
@@ -1894,17 +1884,10 @@ fn divider() -> impl IntoElement {
 }
 
 fn section(title: &'static str, rows: Vec<Element>) -> impl IntoElement {
-    rect()
-        .vertical()
-        .width(Size::fill())
+    crate::components::stage_panel()
         .spacing(10.)
-        .child(
-            label()
-                .text(title)
-                .font_size(text_size(22.))
-                .font_weight(FontWeight::SEMI_BOLD)
-                .color(colors::fg_primary()),
-        )
+        .padding(Gaps::new_all(16.))
+        .child(crate::components::stage_eyebrow(title))
         .children(rows)
         .into_element()
 }

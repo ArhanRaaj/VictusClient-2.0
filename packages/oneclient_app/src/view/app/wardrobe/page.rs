@@ -6,6 +6,7 @@ use std::time::Duration;
 use freya::animation::*;
 use freya::prelude::*;
 use freya::query::{MutationStateData, QueryCapability, UseQuery};
+use freya::router::RouterContext;
 use oneclient_mc::{MojangCape, MojangFullPlayerProfile};
 use oneclient_polyplus::api::{
     self, BodySlot, BundleInfo, CosmeticGroup, CosmeticType, CosmeticVariant, EmoteInfo, GroupKey,
@@ -21,9 +22,10 @@ use super::parts::{
     Swatch, WardrobeCard, detail_text, divider, library_intro, notice, price_label, store_label,
 };
 use super::preview::{HistoryList, RightColumn};
+use crate::Route;
 use crate::components::{
-    Button, Dropdown, Icon, IconType, ScrollArea, ScrollAreaCtx, Spinner, TextInput,
-    centered_spinner, dropped_skin,
+    Button, Dropdown, Icon, IconType, PlayerModel, ScrollArea, ScrollAreaCtx, Spinner, TextInput,
+    centered_spinner, dropped_skin, stage_badge, stage_card, stage_hero_row, stage_panel,
 };
 use crate::hooks::wardrobe::{
     CosmeticBundleKeys as BundleKeys, MojangLookQuery, OutfitsQuery, PlusCosmeticsQuery,
@@ -965,7 +967,11 @@ impl Component for Wardrobe {
                 account: account.id,
             }
             .into_element(),
-            Some(_) => centered_note(t("oneclient.wardrobe.account.not_microsoft")),
+            Some(account) => OfflineWardrobe {
+                uuid: account.id.to_string(),
+                username: account.username.clone(),
+            }
+            .into_element(),
             None if query_is_loading(&current) => {
                 centered_spinner(t("oneclient.wardrobe.account.loading"))
             }
@@ -973,6 +979,160 @@ impl Component for Wardrobe {
         };
 
         rect().width(Size::fill()).height(Size::fill()).child(body)
+    }
+}
+
+/// Wardrobe landing for offline (cracked) accounts: character preview with the
+/// default skin plus a clear list of what needs a Microsoft sign-in.
+#[derive(PartialEq)]
+struct OfflineWardrobe {
+    uuid: String,
+    username: String,
+}
+
+impl Component for OfflineWardrobe {
+    fn render(&self) -> impl IntoElement {
+        let reveal = use_animation(|conf| {
+            conf.on_creation(OnCreation::Run);
+            AnimNum::new(0., 1.)
+                .time(340)
+                .ease(Ease::Out)
+                .function(Function::Cubic)
+        });
+
+        let mut rows = rect().vertical().width(Size::fill()).spacing(10.);
+        for (row_label, available) in [
+            (t("oneclient.wardrobe.offline.limit_preview"), true),
+            (t("oneclient.wardrobe.offline.limit_skins"), false),
+            (t("oneclient.wardrobe.offline.limit_outfits"), false),
+            (t("oneclient.wardrobe.offline.limit_store"), false),
+        ] {
+            let badge = if available {
+                t("oneclient.wardrobe.offline.available").to_string()
+            } else {
+                t("oneclient.wardrobe.offline.needs_microsoft").to_string()
+            };
+            rows = rows.child(
+                rect()
+                    .horizontal()
+                    .width(Size::fill())
+                    .cross_align(Alignment::Center)
+                    .spacing(10.)
+                    .child(
+                        label()
+                            .text(row_label)
+                            .width(Size::flex(1.0))
+                            .font_size(text_size(13.))
+                            .color(colors::fg_primary()),
+                    )
+                    .child(stage_badge(badge)),
+            );
+        }
+
+        rect()
+            .width(Size::fill())
+            .height(Size::fill())
+            .horizontal()
+            .main_align(Alignment::Center)
+            .padding(Gaps::new(8., 40., 32., 40.))
+            .opacity(reveal.get().value())
+            .child(
+                rect()
+                    .vertical()
+                    .width(Size::fill())
+                    .height(Size::fill())
+                    .content(Content::Flex)
+                    .spacing(18.)
+                    .child(stage_hero_row(
+                        t("oneclient.wardrobe.offline.eyebrow"),
+                        t("oneclient.wardrobe.title"),
+                        tf("oneclient.wardrobe.offline.body", &[&self.username]),
+                        stage_badge(self.username.clone()),
+                    ))
+                    .child(
+                        rect()
+                            .horizontal()
+                            .width(Size::fill())
+                            .height(Size::flex(1.0))
+                            .content(Content::Flex)
+                            .spacing(18.)
+                            .child(
+                                stage_panel()
+                                    .width(Size::flex(1.0))
+                                    .height(Size::fill())
+                                    .spacing(10.)
+                                    .child(
+                                        rect()
+                                            .horizontal()
+                                            .width(Size::fill())
+                                            .cross_align(Alignment::Center)
+                                            .spacing(10.)
+                                            .child(
+                                                label()
+                                                    .text(t(
+                                                        "oneclient.wardrobe.offline.preview_title",
+                                                    ))
+                                                    .font_size(text_size(16.))
+                                                    .font_weight(FontWeight::BOLD)
+                                                    .color(colors::fg_strong()),
+                                            )
+                                            .child(
+                                                label()
+                                                    .text(t(
+                                                        "oneclient.wardrobe.offline.preview_hint",
+                                                    ))
+                                                    .font_size(text_size(12.))
+                                                    .color(colors::fg_secondary()),
+                                            ),
+                                    )
+                                    .child(
+                                        rect().width(Size::fill()).height(Size::flex(1.0)).child(
+                                            PlayerModel::new(self.uuid.clone())
+                                                .width(Size::fill())
+                                                .height(Size::fill()),
+                                        ),
+                                    ),
+                            )
+                            .child(
+                                rect()
+                                    .vertical()
+                                    .width(Size::px(360.))
+                                    .height(Size::fill())
+                                    .spacing(14.)
+                                    .child(
+                                        stage_card()
+                                            .child(
+                                                label()
+                                                    .text(t(
+                                                        "oneclient.wardrobe.offline.unlock_title",
+                                                    ))
+                                                    .font_size(text_size(17.))
+                                                    .font_weight(FontWeight::BOLD)
+                                                    .color(colors::fg_strong()),
+                                            )
+                                            .child(
+                                                label()
+                                                    .text(t(
+                                                        "oneclient.wardrobe.offline.unlock_body",
+                                                    ))
+                                                    .font_size(text_size(13.))
+                                                    .line_height(1.45)
+                                                    .color(colors::fg_secondary()),
+                                            ),
+                                    )
+                                    .child(stage_card().child(rows))
+                                    .child(
+                                        Button::new()
+                                            .primary()
+                                            .on_press(|_| {
+                                                let _ = RouterContext::get()
+                                                    .push(Route::SettingsAccounts {});
+                                            })
+                                            .text(t("oneclient.wardrobe.offline.add_account")),
+                                    ),
+                            ),
+                    ),
+            )
     }
 }
 

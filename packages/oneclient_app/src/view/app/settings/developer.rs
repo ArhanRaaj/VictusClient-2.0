@@ -2,15 +2,17 @@ use freya::prelude::*;
 use freya::router::RouterContext;
 use oneclient_core::settings::{DEFAULT_LIVE_LOG_LINES, LauncherSettings};
 
-use super::settings_page;
+use super::{settings_group, settings_page};
 use crate::Route;
-use crate::components::{IconType, TextInput, link_button, toggle, validate_number};
+use crate::components::{
+    IconType, TextInput, link_button, stage_console_header, stage_eyebrow, toggle, validate_number,
+};
 use crate::hooks::{
     BROWSER_COMPAT_DEFAULT, use_browser_compat, use_dispatch, use_settings_snapshot,
 };
 use crate::i18n::t;
 use crate::layout::SearchItem;
-use crate::view::app::settings::{resettable, section_header, settings_row};
+use crate::view::app::settings::{resettable, settings_row};
 use crate::view::console::open_log_console;
 
 #[derive(PartialEq)]
@@ -72,30 +74,15 @@ impl Component for SettingsDeveloper {
 
         let browser_compat = use_browser_compat();
 
-        settings_page()
-            .child(section_header(t(
-                "oneclient.settings.developer.section.browser",
-            )))
-            .child(settings_row(
-                IconType::SearchMd,
-                t("oneclient.settings.developer.compat_only.title"),
-                t("oneclient.settings.developer.compat_only.description"),
-                resettable(
-                    toggle(browser_compat),
-                    browser_compat,
-                    BROWSER_COMPAT_DEFAULT,
-                ),
-            ))
-            .child(section_header(t(
-                "oneclient.settings.developer.section.dev_tools",
-            )))
-            .child(settings_row(
+        let tools = vec![
+            settings_row(
                 IconType::Sliders04,
                 t("oneclient.settings.developer.log_debug.title"),
                 t("oneclient.settings.developer.log_debug.description"),
                 resettable(toggle(log_debug), log_debug, defaults.log_debug),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::Terminal,
                 t("oneclient.settings.developer.live_log_lines.title"),
                 t("oneclient.settings.developer.live_log_lines.description"),
@@ -108,8 +95,9 @@ impl Component for SettingsDeveloper {
                     log_lines,
                     defaults.live_log_lines.to_string(),
                 ),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::Sliders04,
                 t("oneclient.settings.developer.nightly_bundles.title"),
                 t("oneclient.settings.developer.nightly_bundles.description"),
@@ -118,20 +106,51 @@ impl Component for SettingsDeveloper {
                     nightly_bundles,
                     defaults.nightly_bundles,
                 ),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::Terminal,
                 t("oneclient.settings.developer.log_console.title"),
                 t("oneclient.settings.developer.log_console.description"),
                 link_button().on_press(move |_| open_log_console()),
-            ))
-            .child(settings_row(
+            )
+            .into_element(),
+            settings_row(
                 IconType::CodeSnippet02,
                 t("oneclient.settings.developer.debug_page.title"),
                 t("oneclient.settings.developer.debug_page.description"),
                 link_button().on_press(move |_| {
                     let _ = RouterContext::get().push(Route::Debug {});
                 }),
+            )
+            .into_element(),
+        ];
+
+        settings_page()
+            .child(stage_console_header(
+                "victusclient --developer",
+                t("oneclient.settings.developer.header.title"),
+                t("oneclient.settings.developer.header.subtitle"),
+            ))
+            .child(stage_eyebrow(t(
+                "oneclient.settings.developer.section.browser",
+            )))
+            .child(settings_row(
+                IconType::SearchMd,
+                t("oneclient.settings.developer.compat_only.title"),
+                t("oneclient.settings.developer.compat_only.description"),
+                resettable(
+                    toggle(browser_compat),
+                    browser_compat,
+                    BROWSER_COMPAT_DEFAULT,
+                ),
+            ))
+            .child(stage_eyebrow(t(
+                "oneclient.settings.developer.section.dev_tools",
+            )))
+            .child(settings_group(
+                t("oneclient.settings.developer.group.title"),
+                tools,
             ))
             .into_element()
     }

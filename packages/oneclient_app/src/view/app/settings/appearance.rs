@@ -71,6 +71,12 @@ impl Component for SettingsAppearance {
         });
 
         settings_page()
+            .child(crate::components::stage_banner(
+                t("oneclient.settings.appearance.preview.eyebrow"),
+                t("oneclient.settings.appearance.preview.title"),
+                t("oneclient.settings.appearance.preview.subtitle"),
+                crate::components::stage_badge(t("oneclient.settings.appearance.preview.badge")),
+            ))
             .child(
                 // Same pickers as the onboarding Appearance step. The style cards add columns
                 // as the page widens, so they keep their proportions

@@ -589,16 +589,26 @@ fn header(
         .child(
             rect()
                 .vertical()
-                .spacing(10.)
+                .spacing(8.)
+                .child(crate::components::stage_eyebrow(t(
+                    "oneclient.browser.index.eyebrow",
+                )))
                 .child(
                     label()
                         .text(tf(
                             "oneclient.browser.index.title",
                             &[&type_title(package_type)],
                         ))
-                        .font_size(text_size(32.))
+                        .font_size(text_size(36.))
+                        .line_height(1.05)
                         .font_weight(FontWeight::BOLD)
-                        .color(colors::fg_primary()),
+                        .color(colors::fg_strong()),
+                )
+                .child(
+                    label()
+                        .text(t("oneclient.browser.index.subtitle"))
+                        .font_size(text_size(13.))
+                        .color(colors::fg_secondary()),
                 )
                 .child(
                     rect()

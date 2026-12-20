@@ -56,21 +56,11 @@ impl Component for ClusterOverview {
 }
 
 fn overview_header(name: &str) -> Element {
-    rect()
-        .vertical()
-        .spacing(2.)
-        .child(
-            label()
-                .text(t("oneclient.cluster.overview.title"))
-                .font_size(text_size(20.))
-                .font_weight(FontWeight::SEMI_BOLD)
-                .color(colors::fg_primary()),
-        )
-        .child(
-            label()
-                .text(tf("oneclient.cluster.overview.subtitle", &[&name]))
-                .font_size(text_size(12.))
-                .color(colors::fg_secondary()),
-        )
-        .into_element()
+    crate::components::stage_banner(
+        t("oneclient.cluster.overview.eyebrow"),
+        t("oneclient.cluster.overview.title"),
+        tf("oneclient.cluster.overview.subtitle", &[&name]),
+        crate::components::stage_badge(t("oneclient.cluster.overview.badge")),
+    )
+    .into_element()
 }

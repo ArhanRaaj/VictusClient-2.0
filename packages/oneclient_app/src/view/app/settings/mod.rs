@@ -180,6 +180,93 @@ pub fn resettable<T: Clone + PartialEq + 'static>(
     resettable_all(control, vec![(value, default)])
 }
 
+/// Launch Stage group panel: a lime eyebrow over a set of settings rows.
+pub fn settings_group(eyebrow: impl Into<String>, children: Vec<Element>) -> Rect {
+    crate::components::stage_panel()
+        .spacing(10.)
+        .padding(Gaps::new_all(16.))
+        .child(crate::components::stage_eyebrow(eyebrow))
+        .children(children)
+}
+
+/// Two side-by-side columns of settings content for split-page layouts.
+pub fn settings_columns(left: Vec<Element>, right: Vec<Element>) -> Rect {
+    rect()
+        .horizontal()
+        .width(Size::fill())
+        .content(Content::Flex)
+        .spacing(14.)
+        .cross_align(Alignment::Start)
+        .child(
+            rect()
+                .vertical()
+                .width(Size::flex(1.0))
+                .spacing(10.)
+                .children(left),
+        )
+        .child(
+            rect()
+                .vertical()
+                .width(Size::flex(1.0))
+                .spacing(10.)
+                .children(right),
+        )
+}
+
+/// Main content column with a fixed-width side rail (stacked read side-by-side).
+pub fn settings_split(main: Vec<Element>, side: Vec<Element>) -> Rect {
+    rect()
+        .horizontal()
+        .width(Size::fill())
+        .content(Content::Flex)
+        .spacing(14.)
+        .cross_align(Alignment::Start)
+        .child(
+            rect()
+                .vertical()
+                .width(Size::flex(1.0))
+                .spacing(10.)
+                .children(main),
+        )
+        .child(
+            rect()
+                .vertical()
+                .width(Size::px(320.))
+                .spacing(10.)
+                .children(side),
+        )
+}
+
+/// Grid of tiles laid out in rows of `columns` equal-width cells.
+pub fn settings_grid(columns: usize, children: Vec<Element>) -> Rect {
+    let columns = columns.max(1);
+    let mut grid = rect().vertical().width(Size::fill()).spacing(10.);
+    let mut iter = children.into_iter();
+    loop {
+        let mut row = rect()
+            .horizontal()
+            .width(Size::fill())
+            .content(Content::Flex)
+            .spacing(10.)
+            .cross_align(Alignment::Start);
+        let mut any = false;
+        for _ in 0..columns {
+            match iter.next() {
+                Some(child) => {
+                    any = true;
+                    row = row.child(rect().width(Size::flex(1.0)).child(child));
+                }
+                None => break,
+            }
+        }
+        if !any {
+            break;
+        }
+        grid = grid.child(row);
+    }
+    grid
+}
+
 pub fn resettable_all<T: Clone + PartialEq + 'static>(
     control: impl IntoElement,
     values: Vec<(State<T>, T)>,

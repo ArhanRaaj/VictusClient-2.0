@@ -13,7 +13,7 @@ use crate::state::AppChannel;
 use crate::theme::{colors, text_size};
 use crate::ui::note;
 use crate::view::onboarding::{
-    choice_row, onboarding_illustration, onboarding_nav_action, onboarding_page, step_heading,
+    choice_row, onboarding_nav_action, onboarding_page_centered, step_heading,
 };
 
 #[derive(PartialEq)]
@@ -219,8 +219,7 @@ impl Component for OnboardingLocation {
             t("oneclient.common.next")
         };
 
-        onboarding_page(
-            onboarding_illustration(IconType::OnboardingFolder),
+        onboarding_page_centered(
             content.into_element(),
             onboarding_nav_action(
                 Some(Route::OnboardingWelcome {}),

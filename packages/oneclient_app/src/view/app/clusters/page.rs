@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 
+use freya::animation::*;
 use freya::prelude::*;
 use freya::router::RouterContext;
 use oneclient_common::domain::GameLoader;
@@ -11,7 +12,7 @@ use crate::components::ClusterMenuTarget;
 use crate::components::{
     ART_PREVIEW_EDGE, Button, Dropdown, DynamicArt, FilterMenu, FilterOption, Icon, IconType,
     InstanceRow, ScrollArea, Segment, SegmentedControl, TabBar, TabItem, TextInput, VersionCard,
-    open_folder_button,
+    open_folder_button, stage_eyebrow, stage_hero_row,
 };
 use crate::hooks::{
     settled_or_loading, use_active_cluster_id, use_clusters, use_dispatch, use_game_snapshot,
@@ -836,6 +837,17 @@ impl Component for Sidebar {
         let (shared_dir_taken, launch_tooltip) = use_shared_dir_taken(cluster_id);
         let art_height = art_height_for(*sidebar_height.read());
         let top_padding = if art_height.is_some() { 4. } else { 22. };
+        // Re-run the entrance whenever the selected version changes so switching
+        // versions fades and slides the detail card in instead of snapping.
+        let swap = use_animation_with_dependencies(&self.cluster_id, |conf, _| {
+            conf.on_creation(OnCreation::Run);
+            conf.on_change(OnChange::Rerun);
+            AnimNum::new(0., 1.)
+                .time(300)
+                .ease(Ease::Out)
+                .function(Function::Cubic)
+        });
+        let swap_p = swap.get().value();
 
         rect()
             .width(Size::px(self.width))
@@ -862,6 +874,8 @@ impl Component for Sidebar {
                     .width(Size::fill())
                     .height(Size::flex(1.0))
                     .content(Content::Flex)
+                    .offset_y((1.0 - swap_p) * 14.0)
+                    .opacity(0.35 + 0.65 * swap_p)
                     .padding(Gaps::new(top_padding, 22., 22., 22.))
                     .spacing(18.)
                     .child(
@@ -874,11 +888,14 @@ impl Component for Sidebar {
                                 rect()
                                     .vertical()
                                     .width(Size::fill())
-                                    .spacing(4.)
+                                    .spacing(6.)
+                                    .child(stage_eyebrow(t(
+                                        "oneclient.clusters.page.sidebar_eyebrow",
+                                    )))
                                     .child(
                                         label()
                                             .text(self.title.clone())
-                                            .font_size(text_size(24.))
+                                            .font_size(text_size(28.))
                                             .font_weight(FontWeight::SEMI_BOLD)
                                             .color(colors::fg_strong()),
                                     )
@@ -1031,38 +1048,16 @@ fn play_button(
 }
 
 fn page_header(mut show_create: State<bool>) -> impl IntoElement {
-    rect()
-        .horizontal()
-        .width(Size::fill())
-        .cross_align(Alignment::End)
-        .content(Content::Flex)
-        .spacing(16.)
-        .child(
-            rect()
-                .vertical()
-                .width(Size::flex(1.))
-                .spacing(6.)
-                .child(
-                    label()
-                        .text(t("oneclient.clusters.page.title"))
-                        .font_size(text_size(32.))
-                        .font_weight(FontWeight::SEMI_BOLD)
-                        .color(colors::fg_strong()),
-                )
-                .child(
-                    label()
-                        .text(t("oneclient.clusters.page.description"))
-                        .font_size(text_size(13.))
-                        .color(colors::fg_secondary()),
-                ),
-        )
-        .child(
-            Button::new()
-                .primary()
-                .on_press(move |_| show_create.set(true))
-                .child(Icon::new(IconType::Plus).size(16.))
-                .text(t("oneclient.clusters.page.new_instance")),
-        )
+    stage_hero_row(
+        t("oneclient.clusters.page.eyebrow"),
+        t("oneclient.clusters.page.title"),
+        t("oneclient.clusters.page.description"),
+        Button::new()
+            .primary()
+            .on_press(move |_| show_create.set(true))
+            .child(Icon::new(IconType::Plus).size(16.))
+            .text(t("oneclient.clusters.page.new_instance")),
+    )
 }
 
 fn sidebar_error(width: f32) -> Element {
