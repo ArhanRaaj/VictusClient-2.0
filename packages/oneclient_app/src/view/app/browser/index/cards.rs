@@ -151,17 +151,22 @@ impl Component for PackageCard {
         let a11y_id = use_a11y();
         let focus = use_focus(a11y_id);
         let focused = focus().is_focused();
+        let mut hovering = use_state(|| false);
+        let hovered = *hovering.read();
 
         rect()
             .vertical()
             .width(Size::flex(1.0))
             .height(Size::px(CARD_H))
-            .corner_radius(rounded(8.))
-            .background(colors::component_bg())
+            .offset_y(if hovered && !focused { -2. } else { 0. })
+            .corner_radius(rounded(14.))
+            .background(colors::card())
             .border(border_all_color(
                 1.,
                 if focused {
                     colors::brand()
+                } else if hovered {
+                    colors::component_border_hover()
                 } else {
                     colors::component_border()
                 },
@@ -171,6 +176,8 @@ impl Component for PackageCard {
             .a11y_focusable(true)
             .a11y_role(AccessibilityRole::Button)
             .cursor(CursorIcon::Pointer)
+            .on_pointer_enter(move |_| hovering.set(true))
+            .on_pointer_leave(move |_| hovering.set(false))
             .on_press(move |_| {
                 open_package(cluster_id, &package_type, provider, &id, add_to_cluster)
             })
@@ -180,7 +187,19 @@ impl Component for PackageCard {
                     .height(Size::px(BANNER_H))
                     .overflow(Overflow::Clip)
                     // No installed badge, the control at the foot of the card already states it
-                    .child(banner.backdrop_only()),
+                    .child(banner.backdrop_only())
+                    .child(
+                        rect()
+                            .width(Size::fill())
+                            .height(Size::fill())
+                            .position(Position::new_absolute())
+                            .background(
+                                LinearGradient::new()
+                                    .angle(0.)
+                                    .stop((colors::card().with_a(0), 45.))
+                                    .stop((colors::card(), 100.)),
+                            ),
+                    ),
             )
             .child(
                 rect()
@@ -190,14 +209,18 @@ impl Component for PackageCard {
                             .left(14.),
                     )
                     .layer(Layer::Relative(7))
-                    .child(Thumbnail::new(icon_url, CARD_ICON).radius(6.)),
+                    .padding(Gaps::new_symmetric(2., 2.))
+                    .corner_radius(rounded(13.))
+                    .background(colors::card())
+                    .border(border_all_color(1., colors::component_border()))
+                    .child(Thumbnail::new(icon_url, CARD_ICON).radius(11.)),
             )
             .child(
                 rect()
                     .vertical()
                     .width(Size::fill())
                     .height(Size::flex(1.0))
-                    .padding(Gaps::new(CARD_ICON_OVERHANG + 6., 14., 12., 14.))
+                    .padding(Gaps::new(CARD_ICON_OVERHANG + 8., 14., 12., 14.))
                     .main_align(Alignment::SpaceBetween)
                     .child(
                         rect()
@@ -207,7 +230,7 @@ impl Component for PackageCard {
                             .child(
                                 label()
                                     .text(self.item.name.clone())
-                                    .font_size(text_size(14.))
+                                    .font_size(text_size(15.))
                                     .font_weight(FontWeight::SEMI_BOLD)
                                     .max_lines(1)
                                     .text_overflow(TextOverflow::Ellipsis)
@@ -228,20 +251,20 @@ impl Component for PackageCard {
                                                     &abbreviate_number(self.item.downloads),
                                                 ],
                                             ))
-                                            .font_size(text_size(10.))
+                                            .font_size(text_size(11.))
                                             .max_lines(1)
-                                            .color(colors::fg_primary().with_a(140)),
+                                            .color(colors::fg_secondary()),
                                     )
                                     .child(Icon::new(self.item.provider).size(11.)),
                             )
                             .child(
                                 label()
                                     .text(self.item.summary.clone())
-                                    .font_size(text_size(11.))
+                                    .font_size(text_size(12.))
                                     .line_height(1.45)
                                     .max_lines(2)
                                     .width(Size::fill())
-                                    .color(colors::fg_primary().with_a(184)),
+                                    .color(colors::fg_secondary()),
                             ),
                     )
                     .child(InstallButton::new(

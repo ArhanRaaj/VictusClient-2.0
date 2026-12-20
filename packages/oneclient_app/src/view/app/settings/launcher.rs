@@ -6,11 +6,11 @@ use oneclient_core::relocate::RelocationPlan;
 use oneclient_core::settings::{LaunchBehaviour, LauncherSettings, data_dir};
 use oneclient_core::storage::format_bytes;
 
-use super::{resettable, settings_columns, settings_page, settings_row};
+use super::{resettable, settings_page};
 use crate::Route;
 use crate::components::{
-    Button, Dropdown, Icon, IconType, OverlayPopup, onedrive_warning, open_folder_button,
-    stage_badge, stage_banner, stage_eyebrow, toggle,
+    Button, Dropdown, Icon, IconType, OverlayPopup, StageStat, onedrive_warning,
+    open_folder_button, stage_eyebrow, stage_group, stage_group_row, stage_stat_strip, toggle,
 };
 use crate::hooks::{
     Actions, DiscardLeftoversKeys, mutation_error, mutation_is_running, try_leftovers,
@@ -125,14 +125,14 @@ impl Component for SettingsLauncher {
             .text(t("oneclient.settings.launcher.terms.review"));
 
         let general: Vec<Element> = vec![
-            settings_row(
+            stage_group_row(
                 IconType::Link03,
                 t("oneclient.settings.launcher.discord_rpc.title"),
                 t("oneclient.settings.launcher.discord_rpc.description"),
                 resettable(toggle(discord_rpc), discord_rpc, defaults.discord_enabled),
             )
             .into_element(),
-            settings_row(
+            stage_group_row(
                 IconType::DownloadCloud02,
                 t("oneclient.settings.launcher.cloud_sync.title"),
                 t("oneclient.settings.launcher.cloud_sync.description"),
@@ -143,7 +143,7 @@ impl Component for SettingsLauncher {
                 ),
             )
             .into_element(),
-            settings_row(
+            stage_group_row(
                 IconType::AlertTriangle,
                 t("oneclient.settings.launcher.crash_reporting.title"),
                 t("oneclient.settings.launcher.crash_reporting.description"),
@@ -154,7 +154,7 @@ impl Component for SettingsLauncher {
                 ),
             )
             .into_element(),
-            settings_row(
+            stage_group_row(
                 IconType::Maximize01,
                 t("oneclient.settings.launcher.start_maximized.title"),
                 t("oneclient.settings.launcher.start_maximized.description"),
@@ -165,7 +165,7 @@ impl Component for SettingsLauncher {
                 ),
             )
             .into_element(),
-            settings_row(
+            stage_group_row(
                 IconType::File02,
                 t("oneclient.settings.launcher.terms.title"),
                 consent_summary,
@@ -174,7 +174,7 @@ impl Component for SettingsLauncher {
             .into_element(),
         ];
         let system: Vec<Element> = vec![
-            settings_row(
+            stage_group_row(
                 IconType::Eye,
                 t("oneclient.settings.launcher.launch_behaviour.title"),
                 t("oneclient.settings.launcher.launch_behaviour.description"),
@@ -185,7 +185,7 @@ impl Component for SettingsLauncher {
                 ),
             )
             .into_element(),
-            settings_row(
+            stage_group_row(
                 IconType::Terminal,
                 t("oneclient.settings.launcher.open_game_log.title"),
                 t("oneclient.settings.launcher.open_game_log.description"),
@@ -196,7 +196,7 @@ impl Component for SettingsLauncher {
                 ),
             )
             .into_element(),
-            settings_row(
+            stage_group_row(
                 IconType::Moon01,
                 t("oneclient.settings.launcher.close_behaviour.title"),
                 t("oneclient.settings.launcher.close_behaviour.description"),
@@ -207,7 +207,7 @@ impl Component for SettingsLauncher {
                 ),
             )
             .into_element(),
-            settings_row(
+            stage_group_row(
                 IconType::LayoutTop,
                 t("oneclient.settings.launcher.tray_icon.title"),
                 t("oneclient.settings.launcher.tray_icon.description"),
@@ -220,31 +220,63 @@ impl Component for SettingsLauncher {
             .into_element(),
         ];
 
+        let on_off = |on: bool| {
+            if on {
+                t("oneclient.common.on")
+            } else {
+                t("oneclient.common.off")
+            }
+        };
+        let overview = vec![
+            StageStat {
+                label: t("oneclient.settings.launcher.discord_rpc.title").to_uppercase(),
+                value: on_off(*discord_rpc.read()).to_string(),
+                live: *discord_rpc.read(),
+            },
+            StageStat {
+                label: t("oneclient.settings.launcher.cloud_sync.title").to_uppercase(),
+                value: on_off(*cloud_sync.read()).to_string(),
+                live: *cloud_sync.read(),
+            },
+            StageStat {
+                label: t("oneclient.settings.launcher.crash_reporting.title").to_uppercase(),
+                value: on_off(*crash_reporting.read()).to_string(),
+                live: *crash_reporting.read(),
+            },
+            StageStat {
+                label: t("oneclient.settings.launcher.launch_behaviour.title").to_uppercase(),
+                value: launch_behaviour.read().label().to_string(),
+                live: false,
+            },
+        ];
+
         settings_page()
-            .child(stage_banner(
-                t("oneclient.settings.launcher.eyebrow"),
-                t("oneclient.settings.launcher.header.title"),
-                t("oneclient.settings.launcher.header.subtitle"),
-                stage_badge("VictusClient 2.0"),
+            .child(stage_stat_strip(overview))
+            .child(settings_section(
+                t("oneclient.settings.launcher.section.general"),
+                general,
             ))
-            .child(settings_columns(
-                std::iter::once(
-                    stage_eyebrow(t("oneclient.settings.launcher.section.general")).into_element(),
-                )
-                .chain(general)
-                .collect(),
-                std::iter::once(
-                    stage_eyebrow(t("oneclient.settings.launcher.section.system")).into_element(),
-                )
-                .chain(system)
-                .collect(),
+            .child(settings_section(
+                t("oneclient.settings.launcher.section.system"),
+                system,
             ))
-            .child(stage_eyebrow(t(
-                "oneclient.settings.launcher.section.folders",
-            )))
-            .child(DataFolder.into_element())
+            .child(settings_section(
+                t("oneclient.settings.launcher.section.folders"),
+                vec![DataFolder.into_element()],
+            ))
             .into_element()
     }
+}
+
+fn settings_section(eyebrow: &'static str, rows: Vec<Element>) -> Element {
+    rect()
+        .vertical()
+        .width(Size::fill())
+        .spacing(10.)
+        .padding(Gaps::new(14., 0., 0., 0.))
+        .child(stage_eyebrow(eyebrow))
+        .child(stage_group(rows))
+        .into_element()
 }
 
 fn launch_behaviour_field(mut selected: State<LaunchBehaviour>) -> impl IntoElement {
@@ -322,7 +354,7 @@ impl Component for DataFolder {
             .vertical()
             .width(Size::fill())
             .spacing(4.)
-            .child(settings_row(
+            .child(stage_group_row(
                 IconType::Folder,
                 t("oneclient.settings.launcher.data_folder.title"),
                 data_dir.clone(),
@@ -349,7 +381,7 @@ impl Component for DataFolder {
                     t("oneclient.common.remove")
                 });
 
-            section = section.child(settings_row(
+            section = section.child(stage_group_row(
                 IconType::Database01,
                 t("oneclient.settings.launcher.leftovers.title"),
                 tf(

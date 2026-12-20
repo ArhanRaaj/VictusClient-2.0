@@ -189,30 +189,6 @@ pub fn settings_group(eyebrow: impl Into<String>, children: Vec<Element>) -> Rec
         .children(children)
 }
 
-/// Two side-by-side columns of settings content for split-page layouts.
-pub fn settings_columns(left: Vec<Element>, right: Vec<Element>) -> Rect {
-    rect()
-        .horizontal()
-        .width(Size::fill())
-        .content(Content::Flex)
-        .spacing(14.)
-        .cross_align(Alignment::Start)
-        .child(
-            rect()
-                .vertical()
-                .width(Size::flex(1.0))
-                .spacing(10.)
-                .children(left),
-        )
-        .child(
-            rect()
-                .vertical()
-                .width(Size::flex(1.0))
-                .spacing(10.)
-                .children(right),
-        )
-}
-
 /// Main content column with a fixed-width side rail (stacked read side-by-side).
 pub fn settings_split(main: Vec<Element>, side: Vec<Element>) -> Rect {
     rect()

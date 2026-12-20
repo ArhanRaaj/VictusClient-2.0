@@ -110,6 +110,7 @@ impl Component for VersionCard {
             .key(self.key)
             .width(Size::fill())
             .height(Size::px(CARD_HEIGHT_PX))
+            .offset_y(if hovered && !selected { -3. } else { 0. })
             .corner_radius(rounded(16.))
             .overflow(Overflow::Clip)
             .background(colors::page_elevated())
@@ -157,17 +158,27 @@ impl Component for VersionCard {
                     .child(
                         label()
                             .text(self.title.clone())
-                            .font_size(text_size(22.))
+                            .font_size(text_size(24.))
                             .font_weight(FontWeight::SEMI_BOLD)
+                            .max_lines(1)
+                            .text_overflow(TextOverflow::Ellipsis)
                             .color(Color::WHITE),
                     )
                     .child(
-                        label()
-                            .text(self.caption.clone())
-                            .font_size(text_size(11.))
-                            .max_lines(1)
-                            .text_overflow(TextOverflow::Ellipsis)
-                            .color(colors::on_media().with_a(150)),
+                        rect()
+                            .horizontal()
+                            .width(Size::auto())
+                            .padding(Gaps::new_symmetric(3., 8.))
+                            .corner_radius(rounded(6.))
+                            .background(Color::from_af32rgb(0.62, 11, 16, 19))
+                            .child(
+                                label()
+                                    .text(self.caption.clone())
+                                    .font_size(text_size(11.))
+                                    .max_lines(1)
+                                    .text_overflow(TextOverflow::Ellipsis)
+                                    .color(colors::on_media().with_a(215)),
+                            ),
                     ),
             )
             .maybe_child((self.count > 1).then(|| {

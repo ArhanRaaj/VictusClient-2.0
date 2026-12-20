@@ -989,30 +989,40 @@ fn sidebar_art(art: DynamicArt, type_label: &str, height: f32) -> Element {
 }
 
 fn meta_list(meta: &[(&'static str, String)]) -> Element {
+    let last = meta.len().saturating_sub(1);
     rect()
         .vertical()
         .width(Size::fill())
-        .children(meta.iter().map(|(key, value)| {
-            rect()
+        .padding(Gaps::new(2., 14., 2., 14.))
+        .corner_radius(rounded(14.))
+        .background(colors::component_bg())
+        .border(border_all_color(1., colors::component_border()))
+        .children(meta.iter().enumerate().map(|(index, (key, value))| {
+            let mut row = rect()
                 .horizontal()
                 .width(Size::fill())
+                .cross_align(Alignment::Center)
                 .main_align(Alignment::SpaceBetween)
-                .padding(Gaps::new_symmetric(9., 0.))
-                .border(bottom_border())
-                .child(
-                    label()
-                        .text(key.to_string())
-                        .font_size(text_size(13.))
-                        .color(colors::fg_secondary()),
-                )
-                .child(
-                    label()
-                        .text(value.clone())
-                        .font_size(text_size(13.))
-                        .font_weight(FontWeight::MEDIUM)
-                        .color(colors::fg_primary()),
-                )
-                .into_element()
+                .padding(Gaps::new_symmetric(10., 0.));
+            if index < last {
+                row = row.border(bottom_border());
+            }
+            row.child(
+                label()
+                    .text(key.to_uppercase())
+                    .font_size(text_size(10.))
+                    .font_weight(FontWeight::SEMI_BOLD)
+                    .letter_spacing(1.3)
+                    .color(colors::fg_secondary()),
+            )
+            .child(
+                label()
+                    .text(value.clone())
+                    .font_size(text_size(13.))
+                    .font_weight(FontWeight::SEMI_BOLD)
+                    .color(colors::fg_primary()),
+            )
+            .into_element()
         }))
         .into_element()
 }

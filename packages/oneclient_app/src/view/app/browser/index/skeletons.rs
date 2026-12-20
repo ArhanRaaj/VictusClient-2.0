@@ -36,8 +36,8 @@ impl Component for SkeletonCard {
             .vertical()
             .width(Size::flex(1.0))
             .height(Size::px(CARD_H))
-            .corner_radius(rounded(8.))
-            .background(colors::component_bg())
+            .corner_radius(rounded(14.))
+            .background(colors::card())
             .border(border_all_color(1., colors::component_border()))
             .overflow(Overflow::Clip)
             .opacity(pulse)
@@ -50,6 +50,9 @@ impl Component for SkeletonCard {
                             .left(14.),
                     )
                     .layer(Layer::Relative(7))
+                    .padding(Gaps::new_symmetric(2., 2.))
+                    .corner_radius(rounded(13.))
+                    .background(colors::card())
                     .child(skeleton_block(Size::px(CARD_ICON), CARD_ICON)),
             )
             .child(
@@ -57,7 +60,7 @@ impl Component for SkeletonCard {
                     .vertical()
                     .width(Size::fill())
                     .height(Size::flex(1.0))
-                    .padding(Gaps::new(CARD_ICON_OVERHANG + 6., 14., 12., 14.))
+                    .padding(Gaps::new(CARD_ICON_OVERHANG + 8., 14., 12., 14.))
                     .spacing(6.)
                     .child(skeleton_block(Size::percent(60.), 14.))
                     .child(skeleton_block(Size::percent(85.), 10.))

@@ -97,7 +97,7 @@ impl Component for CategoryRow {
         rect()
             .horizontal()
             .width(Size::fill())
-            .height(Size::px(29.))
+            .height(Size::px(32.))
             .cross_align(Alignment::Center)
             .padding(Gaps::new_symmetric(0., 10.))
             .corner_radius(rounded(8.))

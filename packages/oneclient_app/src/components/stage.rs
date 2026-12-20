@@ -1,5 +1,6 @@
 use freya::prelude::*;
 
+use crate::components::{Icon, IconType};
 use crate::theme::{colors, rounded, text_size};
 use crate::ui::border_all_color;
 
@@ -258,4 +259,148 @@ pub fn stage_badge(text: impl Into<String>) -> Rect {
                 .letter_spacing(1.2)
                 .color(colors::brand()),
         )
+}
+
+/// One live reading inside a [`stage_stat_strip`]. `live` paints the value in the accent colour.
+#[derive(Clone, PartialEq)]
+pub struct StageStat {
+    pub label: String,
+    pub value: String,
+    pub live: bool,
+}
+
+/// Quiet summary band split into equal readings by hairlines.
+pub fn stage_stat_strip(stats: Vec<StageStat>) -> Rect {
+    let mut strip = rect()
+        .horizontal()
+        .width(Size::fill())
+        .content(Content::Flex)
+        .cross_align(Alignment::Center)
+        .padding(Gaps::new(16., 22., 16., 22.))
+        .corner_radius(rounded(16.))
+        .background(colors::card())
+        .border(border_all_color(1., colors::component_border()));
+    let total = stats.len();
+    for (index, stat) in stats.into_iter().enumerate() {
+        if index > 0 {
+            strip = strip.child(
+                rect()
+                    .width(Size::px(1.))
+                    .height(Size::px(30.))
+                    .margin(Gaps::new(0., 18., 0., 18.))
+                    .background(colors::component_border()),
+            );
+        }
+        let value_color = if stat.live {
+            colors::brand()
+        } else {
+            colors::fg_primary()
+        };
+        strip = strip.child(
+            rect()
+                .vertical()
+                .width(if index + 1 == total {
+                    Size::auto()
+                } else {
+                    Size::flex(1.0)
+                })
+                .spacing(4.)
+                .child(
+                    label()
+                        .text(stat.label)
+                        .font_size(text_size(10.))
+                        .font_weight(FontWeight::SEMI_BOLD)
+                        .letter_spacing(1.4)
+                        .max_lines(1)
+                        .text_overflow(TextOverflow::Ellipsis)
+                        .color(colors::fg_secondary()),
+                )
+                .child(
+                    label()
+                        .text(stat.value)
+                        .font_size(text_size(14.))
+                        .font_weight(FontWeight::SEMI_BOLD)
+                        .max_lines(1)
+                        .text_overflow(TextOverflow::Ellipsis)
+                        .color(value_color),
+                ),
+        );
+    }
+    strip
+}
+
+/// Grouped settings panel: rows share one surface and are split by hairline dividers.
+pub fn stage_group(rows: Vec<Element>) -> Rect {
+    let mut group = rect()
+        .vertical()
+        .width(Size::fill())
+        .corner_radius(rounded(16.))
+        .background(colors::card())
+        .border(border_all_color(1., colors::component_border()))
+        .overflow(Overflow::Clip);
+    for (index, row) in rows.into_iter().enumerate() {
+        if index > 0 {
+            group = group.child(
+                rect()
+                    .horizontal()
+                    .width(Size::fill())
+                    .padding(Gaps::new(0., 18., 0., 18.))
+                    .child(
+                        rect()
+                            .width(Size::fill())
+                            .height(Size::px(1.))
+                            .background(colors::component_border()),
+                    ),
+            );
+        }
+        group = group.child(row);
+    }
+    group
+}
+
+/// A row inside a [`stage_group`]: icon tile, title and description, trailing control.
+pub fn stage_group_row(
+    icon: IconType,
+    title: impl Into<String>,
+    description: impl Into<String>,
+    trailing: impl IntoElement,
+) -> Rect {
+    rect()
+        .horizontal()
+        .width(Size::fill())
+        .content(Content::Flex)
+        .cross_align(Alignment::Center)
+        .spacing(14.)
+        .padding(Gaps::new(14., 18., 14., 18.))
+        .child(
+            rect()
+                .width(Size::px(38.))
+                .height(Size::px(38.))
+                .corner_radius(rounded(11.))
+                .background(colors::component_bg())
+                .border(border_all_color(1., colors::component_border()))
+                .center()
+                .child(Icon::new(icon).size(17.).color(colors::fg_secondary())),
+        )
+        .child(
+            rect()
+                .vertical()
+                .width(Size::flex(1.0))
+                .spacing(3.)
+                .child(
+                    label()
+                        .text(title.into())
+                        .font_size(text_size(14.5))
+                        .font_weight(FontWeight::MEDIUM)
+                        .color(colors::fg_primary()),
+                )
+                .child(
+                    label()
+                        .text(description.into())
+                        .font_size(text_size(12.))
+                        .line_height(1.45)
+                        .color(colors::fg_secondary()),
+                ),
+        )
+        .child(trailing)
 }

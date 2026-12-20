@@ -59,7 +59,7 @@ const PROVIDER_LABELS_W: f32 = 900.;
 const WIDE_SEARCH_W: f32 = 780.;
 const SEARCH_W: f32 = 260.;
 const SEARCH_COMPACT_W: f32 = 170.;
-const CARD_H: f32 = 226.;
+const CARD_H: f32 = 234.;
 const BANNER_H: f32 = 74.;
 const CARD_ICON: f32 = 46.;
 /// How far the package icon drops past the banner into the card body
@@ -575,11 +575,9 @@ fn header(
     };
 
     rect()
-        .horizontal()
+        .vertical()
         .width(Size::fill())
-        .cross_align(Alignment::End)
-        .spacing(12.)
-        .content(Content::Flex)
+        .spacing(16.)
         .on_sized(move |event: Event<SizedEventData>| {
             let w = event.data().area.width();
             if (w - *header_width.peek()).abs() > 0.5 {
@@ -589,6 +587,7 @@ fn header(
         .child(
             rect()
                 .vertical()
+                .width(Size::fill())
                 .spacing(8.)
                 .child(crate::components::stage_eyebrow(t(
                     "oneclient.browser.index.eyebrow",
@@ -599,7 +598,7 @@ fn header(
                             "oneclient.browser.index.title",
                             &[&type_title(package_type)],
                         ))
-                        .font_size(text_size(36.))
+                        .font_size(text_size(40.))
                         .line_height(1.05)
                         .font_weight(FontWeight::BOLD)
                         .color(colors::fg_strong()),
@@ -607,54 +606,58 @@ fn header(
                 .child(
                     label()
                         .text(t("oneclient.browser.index.subtitle"))
-                        .font_size(text_size(13.))
+                        .font_size(text_size(14.))
                         .color(colors::fg_secondary()),
-                )
-                .child(
-                    rect()
-                        .horizontal()
-                        .cross_align(Alignment::End)
-                        .spacing(8.)
-                        .maybe_child(match picker {
-                            Some(picker) => Some(picker.into_element()),
-                            // Without the picker the cluster is fixed so the same pill is read-only
-                            None => {
-                                target.map(|(verb, name)| target_pill(verb, &name).into_element())
-                            }
-                        })
-                        .maybe_child(override_button),
                 ),
         )
-        .child(rect().width(Size::flex(1.0)))
         .child(
-            SegmentedControl::new(provider)
-                .no_tint()
-                .segments(ProviderId::REMOTE_PROVIDERS.iter().map(move |provider| {
-                    let mut segment = Segment::new(*provider).icon(IconType::from(*provider));
-                    if curseforge_blocked && *provider == ProviderId::CurseForge {
-                        segment = segment
-                            .disabled(true)
-                            .tooltip(t("oneclient.browser.index.curseforge_blocked"));
-                    }
-                    if show_provider_labels {
-                        segment.label(provider.to_string())
-                    } else {
-                        segment
-                    }
-                }))
-                .into_element(),
-        )
-        .child(
-            TextInput::new(query)
-                .search()
-                .clearable()
-                .width(Size::px(search_width))
-                .placeholder(t("oneclient.browser.index.search"))
-                .leading(
-                    Icon::new(IconType::SearchMd)
-                        .size(14.)
-                        .color(colors::fg_secondary())
-                        .into_element(),
+            rect()
+                .horizontal()
+                .width(Size::fill())
+                .content(Content::Flex)
+                .cross_align(Alignment::Center)
+                .spacing(8.)
+                .padding(Gaps::new(8., 10., 8., 10.))
+                .corner_radius(rounded(14.))
+                .background(colors::card())
+                .border(crate::ui::border_all_color(1., colors::component_border()))
+                .maybe_child(match picker {
+                    Some(picker) => Some(picker.into_element()),
+                    // Without the picker the cluster is fixed so the same pill is read-only
+                    None => target.map(|(verb, name)| target_pill(verb, &name).into_element()),
+                })
+                .maybe_child(override_button)
+                .child(rect().width(Size::flex(1.0)))
+                .child(
+                    SegmentedControl::new(provider)
+                        .no_tint()
+                        .segments(ProviderId::REMOTE_PROVIDERS.iter().map(move |provider| {
+                            let mut segment =
+                                Segment::new(*provider).icon(IconType::from(*provider));
+                            if curseforge_blocked && *provider == ProviderId::CurseForge {
+                                segment = segment
+                                    .disabled(true)
+                                    .tooltip(t("oneclient.browser.index.curseforge_blocked"));
+                            }
+                            if show_provider_labels {
+                                segment.label(provider.to_string())
+                            } else {
+                                segment
+                            }
+                        })),
+                )
+                .child(
+                    TextInput::new(query)
+                        .search()
+                        .clearable()
+                        .width(Size::px(search_width))
+                        .placeholder(t("oneclient.browser.index.search"))
+                        .leading(
+                            Icon::new(IconType::SearchMd)
+                                .size(14.)
+                                .color(colors::fg_secondary())
+                                .into_element(),
+                        ),
                 ),
         )
 }
@@ -929,7 +932,6 @@ impl Component for ClusterPicker {
         let mut store = use_browser_state_store();
 
         rect()
-            .margin(Gaps::new(4., 0., 0., 0.))
             .child(ClusterPickerButton {
                 label: selected,
                 selected: Some(self.cluster_id),
