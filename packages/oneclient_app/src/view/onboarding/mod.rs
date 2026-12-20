@@ -40,7 +40,7 @@ use crate::Route;
 use crate::components::{Button, Icon, IconType};
 use crate::hooks::{has_migration_data, use_migration, use_onboarding_selection};
 use crate::i18n::t;
-use crate::theme::{colors, rounded, text_size};
+use crate::theme::{LAUNCH_PANEL_RADIUS_PX, colors, rounded, text_size};
 use crate::ui::{border_all_color, entrance_motion_layer};
 
 pub fn onboarding_total(has_migration: bool, picks_location: bool) -> usize {
@@ -167,7 +167,8 @@ pub(crate) fn onboarding_page(
         let content = rect()
             .vertical()
             .width(Size::fill())
-            .padding(Gaps::new(48., 80., 40., 24.))
+            .padding(Gaps::new(48., 56., 40., 72.))
+            .cross_align(Alignment::Start)
             .child(content);
         let details = if scrollable {
             ScrollView::new()
@@ -181,23 +182,49 @@ pub(crate) fn onboarding_page(
                 .height(Size::fill())
                 .vertical()
                 .main_align(Alignment::Center)
+                .cross_align(Alignment::Start)
                 .child(content)
                 .into_element()
         };
+        let panel = rect()
+            .width(Size::flex(0.82))
+            .height(Size::fill())
+            .padding(Gaps::new_all(36.))
+            .child(
+                rect()
+                    .vertical()
+                    .width(Size::fill())
+                    .height(Size::fill())
+                    .center()
+                    .spacing(26.)
+                    .padding(Gaps::new_all(32.))
+                    .background(colors::page_elevated())
+                    .border(border_all_color(1., colors::component_border()))
+                    .corner_radius(rounded(LAUNCH_PANEL_RADIUS_PX))
+                    .child(
+                        rect()
+                            .width(Size::px(56.))
+                            .height(Size::px(4.))
+                            .corner_radius(rounded(999.))
+                            .background(colors::brand()),
+                    )
+                    .child(illustration)
+                    .child(
+                        label()
+                            .text(t("oneclient.onboarding.welcome.eyebrow"))
+                            .font_size(text_size(13.))
+                            .font_weight(FontWeight::BOLD)
+                            .letter_spacing(2.4)
+                            .color(colors::brand()),
+                    ),
+            );
         rect()
             .horizontal()
             .width(Size::fill())
             .height(Size::fill())
             .content(Content::Flex)
-            .child(
-                rect()
-                    .width(Size::flex(1.0))
-                    .height(Size::fill())
-                    .center()
-                    .padding(Gaps::new_all(48.))
-                    .child(illustration),
-            )
             .child(details)
+            .child(panel)
             .into_element()
     };
 
@@ -220,7 +247,7 @@ pub(crate) fn onboarding_page(
 }
 
 pub(crate) fn onboarding_illustration(icon: IconType) -> impl IntoElement {
-    Icon::new(icon).size(240.).color(colors::fg_strong())
+    Icon::new(icon).size(220.).color(colors::brand())
 }
 
 pub(crate) fn onboarding_nav(
@@ -261,7 +288,7 @@ pub(crate) fn onboarding_nav_action(
         .child(
             Button::new()
                 .primary()
-                .width(Size::px(140.))
+                .width(Size::px(176.))
                 .enabled(next_enabled)
                 .on_press(move |_| on_next(()))
                 .text(next_label.to_string())
@@ -383,11 +410,33 @@ pub(crate) fn step_heading(title: &str, subtitle: &str) -> impl IntoElement {
     rect()
         .vertical()
         .width(Size::fill())
-        .spacing(8.)
+        .spacing(10.)
+        .child(
+            rect()
+                .horizontal()
+                .spacing(10.)
+                .cross_align(Alignment::Center)
+                .child(
+                    rect()
+                        .width(Size::px(28.))
+                        .height(Size::px(4.))
+                        .corner_radius(rounded(999.))
+                        .background(colors::brand()),
+                )
+                .child(
+                    label()
+                        .text(t("oneclient.onboarding.welcome.eyebrow"))
+                        .font_size(text_size(13.))
+                        .font_weight(FontWeight::BOLD)
+                        .letter_spacing(2.4)
+                        .color(colors::brand()),
+                ),
+        )
         .child(
             label()
                 .text(title.to_string())
-                .font_size(text_size(36.))
+                .font_size(text_size(44.))
+                .line_height(1.08)
                 .font_weight(FontWeight::BOLD)
                 .color(colors::fg_primary()),
         )
@@ -395,6 +444,7 @@ pub(crate) fn step_heading(title: &str, subtitle: &str) -> impl IntoElement {
             label()
                 .text(subtitle.to_string())
                 .font_size(text_size(16.))
+                .line_height(1.5)
                 .color(colors::fg_secondary()),
         )
         .into_element()

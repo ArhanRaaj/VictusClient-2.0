@@ -1,14 +1,14 @@
 {
-  "name": "VicGlass Light",
+  "name": "Launch Stage Light",
   "colors": {
     "light": true,
-    "page": "#D0D7F3",
-    "page_elevated": "#D9E0F7",
-    "card": "#E3EAFB",
-    "component": "#EBF2FF",
-    "border": "#A3A3A34D",
-    "text": "#000000",
-    "text_secondary": "#4E5661",
-    "accent": "#2B4BFF"
+    "page": "#F2F5EF",
+    "page_elevated": "#FFFFFF",
+    "card": "#FFFFFF",
+    "component": "#E8EDE4",
+    "border": "#0B101426",
+    "text": "#0B1014",
+    "text_secondary": "#46545E",
+    "accent": "#4A7300"
   }
 }

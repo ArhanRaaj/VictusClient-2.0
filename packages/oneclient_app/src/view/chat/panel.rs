@@ -2,14 +2,14 @@ use freya::prelude::*;
 use uuid::Uuid;
 
 use crate::chat::ThreadStatus;
-use crate::components::{IconType, PartyTab, SwitchSide, pill_switch};
+use crate::components::{Icon, IconType, PartyTab, SwitchSide, pill_switch};
 use crate::hooks::{
     settled_or_loading, use_chat_inbox, use_chat_roster, use_chat_thread, use_current_account,
     use_dispatch, use_social_tab,
 };
 use crate::i18n::t;
 use crate::state::SocialTab;
-use crate::theme::{colors, text_size};
+use crate::theme::{colors, rounded, text_size};
 
 use super::common::HeaderButton;
 use super::list::{BlockedPane, ListPane, PanelHeader};
@@ -190,6 +190,7 @@ impl Component for SocialPanel {
             .height(Size::fill())
             .content(Content::Flex)
             .color(colors::fg_primary())
+            .maybe_child((self.mode == PanelMode::Window).then(brand_strip))
             .child(PanelHeader {
                 mode: self.mode,
                 own_id,
@@ -205,6 +206,64 @@ impl Component for SocialPanel {
             )
             .into_element()
     }
+}
+
+fn brand_strip() -> Element {
+    rect()
+        .vertical()
+        .width(Size::fill())
+        .window_drag()
+        .child(
+            rect()
+                .horizontal()
+                .width(Size::fill())
+                .padding(Gaps::new(12., 16., 10., 16.))
+                .spacing(10.)
+                .cross_align(Alignment::Center)
+                .child(
+                    Icon::new(IconType::IconLogo)
+                        .size(20.)
+                        .color(colors::brand()),
+                )
+                .child(
+                    label()
+                        .text(t("oneclient.chat.window.brand"))
+                        .font_size(text_size(12.))
+                        .font_weight(FontWeight::BOLD)
+                        .letter_spacing(2.0)
+                        .color(colors::brand()),
+                )
+                .child(rect().width(Size::flex(1.0)))
+                .child(
+                    rect()
+                        .horizontal()
+                        .spacing(6.)
+                        .cross_align(Alignment::Center)
+                        .child(
+                            rect()
+                                .width(Size::px(6.))
+                                .height(Size::px(6.))
+                                .corner_radius(rounded(999.))
+                                .background(colors::brand()),
+                        )
+                        .child(
+                            label()
+                                .text(t("oneclient.chat.window.eyebrow"))
+                                .font_size(text_size(10.))
+                                .font_weight(FontWeight::BOLD)
+                                .letter_spacing(1.4)
+                                .color(colors::fg_secondary()),
+                        ),
+                ),
+        )
+        .child(
+            rect()
+                .width(Size::fill())
+                .height(Size::px(1.))
+                .margin(Gaps::new_symmetric(0., 16.))
+                .background(colors::component_border()),
+        )
+        .into_element()
 }
 
 fn social_tabs(current: SocialTab) -> Element {
@@ -240,6 +299,7 @@ fn empty_detail() -> Element {
         .center()
         .padding(Gaps::new_all(24.))
         .spacing(6.)
+        .child(Icon::new(IconType::IconLogo).size(40.).color(colors::brand()))
         .child(
             label()
                 .text(t("oneclient.chat.panel.no_chat_selected"))

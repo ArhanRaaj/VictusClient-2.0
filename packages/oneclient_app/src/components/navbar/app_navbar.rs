@@ -233,14 +233,16 @@ impl Component for NavLink {
         let nav_label = self.nav_label;
         let over_art = self.over_art;
 
-        let color = if active || hovering() || focused().is_focused() {
+        let color = if active {
+            theme::colors::brand()
+        } else if hovering() || focused().is_focused() {
             primary_color(over_art)
         } else {
             secondary_color(over_art)
         };
 
         let background = if active {
-            theme::colors::ghost_overlay()
+            theme::colors::brand().with_a(26)
         } else if hovering() || focused().is_focused() {
             theme::colors::ghost_overlay_hover()
         } else {
@@ -253,12 +255,12 @@ impl Component for NavLink {
             .cross_align(Alignment::Center)
             .height(Size::px(36.))
             .width(Size::px(nav_label.len() as f32 * 10. + 34.))
-            .corner_radius(rounded(10.))
+            .corner_radius(rounded(theme::LAUNCH_RADIUS_PX))
             .background(background)
             .maybe(active, |el| {
                 el.border(
                     Border::new()
-                        .fill(theme::colors::component_border())
+                        .fill(theme::colors::brand().with_a(110))
                         .width(1.)
                         .alignment(BorderAlignment::Inner),
                 )
@@ -302,9 +304,9 @@ impl Component for NavLink {
                     .text(nav_label)
                     .font_size(text_size(16.))
                     .font_weight(if active {
-                        FontWeight::MEDIUM
+                        FontWeight::BOLD
                     } else {
-                        FontWeight::NORMAL
+                        FontWeight::MEDIUM
                     })
                     .color(color),
             )

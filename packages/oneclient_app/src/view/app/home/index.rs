@@ -355,7 +355,20 @@ fn home_page(show: bool) -> Element {
                     .width(Size::fill())
                     .height(Size::flex(1.0))
                     .main_align(Alignment::Center)
-                    .child(ActiveClusterPanel),
+                    .child(
+                        rect()
+                            .vertical()
+                            .width(Size::fill())
+                            .max_width(Size::px(1040.))
+                            .padding(Gaps::new_all(36.))
+                            .background(theme::colors::page().with_a(208))
+                            .border(crate::ui::border_all_color(
+                                1.,
+                                theme::colors::component_border(),
+                            ))
+                            .corner_radius(theme::rounded(theme::LAUNCH_PANEL_RADIUS_PX))
+                            .child(ActiveClusterPanel),
+                    ),
             )
             .child(RecentsRow)
         })

@@ -68,10 +68,42 @@ impl Component for ActiveClusterPanel {
                 .vertical()
                 .width(Size::fill())
                 .main_align(Alignment::Center)
+                .cross_align(Alignment::Start)
+                .spacing(10.)
+                .child(
+                    rect()
+                        .horizontal()
+                        .spacing(10.)
+                        .cross_align(Alignment::Center)
+                        .child(
+                            rect()
+                                .width(Size::px(28.))
+                                .height(Size::px(4.))
+                                .corner_radius(crate::theme::rounded(999.))
+                                .background(colors::brand()),
+                        )
+                        .child(
+                            label()
+                                .text(t("oneclient.components.active_cluster_panel.eyebrow"))
+                                .font_size(text_size(13.))
+                                .font_weight(FontWeight::BOLD)
+                                .letter_spacing(2.4)
+                                .color(colors::on_art()),
+                        ),
+                )
                 .child(
                     label()
                         .text(t("oneclient.components.active_cluster_panel.empty"))
-                        .font_size(text_size(24.))
+                        .font_size(text_size(48.))
+                        .line_height(1.06)
+                        .font_weight(FontWeight::BOLD)
+                        .color(colors::on_art()),
+                )
+                .child(
+                    label()
+                        .text(t("oneclient.components.active_cluster_panel.empty_hint"))
+                        .font_size(text_size(16.))
+                        .line_height(1.5)
                         .color(colors::on_art_secondary()),
                 )
                 .child(LobbyHeroChip);
@@ -103,13 +135,35 @@ impl Component for ActiveClusterPanel {
             .offset_x(slide_x)
             .opacity(p)
             .child(
+                rect()
+                    .horizontal()
+                    .spacing(10.)
+                    .cross_align(Alignment::Center)
+                    .margin(Gaps::new(0., 0., 6., 0.))
+                    .child(
+                        rect()
+                            .width(Size::px(28.))
+                            .height(Size::px(4.))
+                            .corner_radius(crate::theme::rounded(999.))
+                            .background(colors::brand()),
+                    )
+                    .child(
+                        label()
+                            .text(t("oneclient.components.active_cluster_panel.eyebrow"))
+                            .font_size(text_size(13.))
+                            .font_weight(FontWeight::BOLD)
+                            .letter_spacing(2.4)
+                            .color(colors::on_art()),
+                    ),
+            )
+            .child(
                 label()
                     .text(title)
                     .width(Size::fill())
                     .max_lines(1)
                     .text_overflow(TextOverflow::Ellipsis)
-                    .font_size(text_size(56.))
-                    .line_height(1.1)
+                    .font_size(text_size(64.))
+                    .line_height(1.04)
                     .font_weight(FontWeight::BOLD)
                     .color(colors::on_art()),
             )
@@ -147,18 +201,19 @@ fn launch_button(
     let (label, enabled) = state;
     Button::new()
         .primary()
-        .medium()
-        .font_size(text_size(16.))
-        .font_weight(FontWeight::from(450))
+        .large()
+        .font_size(text_size(18.))
+        .font_weight(FontWeight::BOLD)
         .enabled(enabled)
         .map(tooltip.filter(|_| !enabled), Button::tooltip)
-        .padding(Gaps::new_symmetric(8., 24.))
+        .padding(Gaps::new_symmetric(12., 36.))
         .on_press(move |_| {
             if enabled {
                 dispatch.launch_cluster(cluster_id);
             }
         })
         .text(label)
+        .child(Icon::new(IconType::Play).size(18.))
 }
 
 fn cluster_settings_button(cluster_id: i64) -> impl IntoElement {

@@ -785,7 +785,7 @@ mod tests {
         let mut game = GameState::default();
         assert_eq!(
             launch_button_state(&game, 1, false, false),
-            ("Launch", true)
+            ("Launch game", true)
         );
 
         game.begin_launch(1);
@@ -804,7 +804,7 @@ mod tests {
         game.finish_launch(1);
         assert_eq!(
             launch_button_state(&game, 1, false, false),
-            ("Launch", true)
+            ("Launch game", true)
         );
     }
 

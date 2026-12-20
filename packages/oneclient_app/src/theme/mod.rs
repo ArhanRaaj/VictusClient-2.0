@@ -15,6 +15,8 @@ pub mod colors;
 
 pub const NAVBAR_HEIGHT_PX: f32 = 80.;
 pub const HOME_PADDING_PX: f32 = 48.;
+pub const LAUNCH_RADIUS_PX: f32 = 10.;
+pub const LAUNCH_PANEL_RADIUS_PX: f32 = 24.;
 pub const DEFAULT_FONT: &str = "Poppins";
 pub const MONO_FONT: &str = "JetBrains Mono";
 pub const MINECRAFT_FONT: &str = "Minecraft";

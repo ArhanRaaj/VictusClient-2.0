@@ -1,14 +1,14 @@
 {
-  "name": "VicGlass Dark",
+  "name": "Launch Stage Dark",
   "colors": {
     "light": false,
-    "page": "#11171C",
-    "page_elevated": "#151C22",
-    "card": "#1A2229",
-    "component": "#1A2229",
-    "border": "#FFFFFF1A",
-    "text": "#D5DBFF",
-    "text_secondary": "#757883",
-    "accent": "#2B4BFF"
+    "page": "#0B1014",
+    "page_elevated": "#10171D",
+    "card": "#131C23",
+    "component": "#17222B",
+    "border": "#FFFFFF1F",
+    "text": "#E7EEF3",
+    "text_secondary": "#93A4B1",
+    "accent": "#B7F04A"
   }
 }
