@@ -237,6 +237,7 @@ pub fn minecraft_arguments(
     args: Option<&[Argument]>,
     legacy_args: Option<&str>,
     access_token: &str,
+    user_type: &str,
     username: &str,
     uuid: uuid::Uuid,
     version: &str,
@@ -256,6 +257,7 @@ pub fn minecraft_arguments(
             parsed.push(parse_minecraft_argument(
                 &arg.replace(' ', DUMMY_REPLACE_NEWLINE),
                 access_token,
+                user_type,
                 username,
                 uuid,
                 version,
@@ -284,6 +286,7 @@ pub fn minecraft_arguments(
                 parse_minecraft_argument(
                     arg,
                     access_token,
+                    user_type,
                     username,
                     uuid,
                     version,
@@ -462,6 +465,7 @@ pub async fn main_class(path: impl AsRef<std::path::Path>) -> McResult<Option<St
 pub fn parse_minecraft_argument(
     argument: &str,
     access_token: &str,
+    user_type: &str,
     username: &str,
     uuid: uuid::Uuid,
     version: &str,
@@ -484,7 +488,7 @@ pub fn parse_minecraft_argument(
             oneclient_common::constants::MICROSOFT_CLIENT_ID,
         )
         .replace("${user_properties}", "{}")
-        .replace("${user_type}", "msa")
+        .replace("${user_type}", user_type)
         .replace("${version_name}", version)
         .replace("${assets_index_name}", asset_index)
         .replace(
@@ -1301,6 +1305,7 @@ mod tests {
             Some(&loader_game),
             Some("--username ${auth_player_name} --gameDir ${game_directory}"),
             "token",
+            "msa",
             "player",
             uuid::Uuid::nil(),
             "1.8.9",
@@ -1326,6 +1331,7 @@ mod tests {
             None,
             Some("--username ${auth_player_name}"),
             "token",
+            "msa",
             "player",
             uuid::Uuid::nil(),
             "1.8.9",
@@ -1345,6 +1351,33 @@ mod tests {
     }
 
     #[test]
+    fn an_offline_account_passes_the_legacy_user_type() {
+        let dir = std::env::temp_dir();
+
+        let args = minecraft_arguments(
+            None,
+            Some("--userType ${user_type}"),
+            "",
+            "legacy",
+            "player",
+            uuid::Uuid::nil(),
+            "1.8.9",
+            "1.8",
+            &dir,
+            &dir,
+            interfrost::api::minecraft::VersionType::Release,
+            Resolution::new(1280, 720),
+            "arm64",
+        )
+        .unwrap();
+
+        assert_eq!(
+            args,
+            ["--userType", "legacy", "--width", "1280", "--height", "720"]
+        );
+    }
+
+    #[test]
     fn a_loader_repeating_the_legacy_string_is_not_passed_twice() {
         let loader_game: Vec<interfrost::api::minecraft::Argument> = serde_json::from_str(
             r#"["--username", "${auth_player_name}", "--gameDir", "${game_directory}",
@@ -1359,6 +1392,7 @@ mod tests {
                 "--username ${auth_player_name} --gameDir ${game_directory}                  --tweakClass net.minecraftforge.fml.common.launcher.FMLTweaker",
             ),
             "token",
+            "msa",
             "player",
             uuid::Uuid::nil(),
             "1.11",

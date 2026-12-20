@@ -562,10 +562,12 @@ async fn start(
 
     oneclient_cluster::logs::censor_username(&account.username);
 
+    let user_type = if account.is_offline() { "legacy" } else { "msa" };
     let mut mc_args = arguments::minecraft_arguments(
         arg_map.get(&ArgumentType::Game).map(Vec::as_slice),
         version_info.minecraft_arguments.as_deref(),
         &account.access_token,
+        user_type,
         &account.username,
         account.id,
         &version.id,
