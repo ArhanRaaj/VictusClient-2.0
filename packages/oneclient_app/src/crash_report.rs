@@ -10,7 +10,7 @@ use std::sync::{Mutex, PoisonError};
 #[cfg(target_os = "linux")]
 use directories::BaseDirs;
 
-pub const REPORT_FILE: &str = "OneClient-crash.txt";
+pub const REPORT_FILE: &str = "VictusClient-crash.txt";
 
 static STAGE: Mutex<Option<&'static str>> = Mutex::new(None);
 
@@ -109,15 +109,15 @@ fn create(path: &Path) -> std::io::Result<File> {
 
 fn notify(stage: &str, path: &Path, summary: &str, saved: bool) {
     if cfg!(not(debug_assertions)) {
-        let mut message = format!("OneClient crashed while {stage}.\n\n{summary}\n\n");
+        let mut message = format!("VictusClient crashed while {stage}.\n\n{summary}\n\n");
         if saved {
             let _ = write!(
                 message,
-                "Details were saved to:\n{}\n\nPlease send that file to Polyfrost support.",
+                "Details were saved to:\n{}\n\nPlease send that file to VictusCloud support.",
                 path.display()
             );
         } else {
-            message.push_str("Please send a screenshot of this message to Polyfrost support.");
+            message.push_str("Please send a screenshot of this message to VictusCloud support.");
         }
         show_error(&message);
     }
@@ -131,7 +131,7 @@ fn show_error(message: &str) {
     use windows::core::PCWSTR;
 
     let text: Vec<u16> = message.encode_utf16().chain([0]).collect();
-    let caption: Vec<u16> = "OneClient".encode_utf16().chain([0]).collect();
+    let caption: Vec<u16> = "VictusClient".encode_utf16().chain([0]).collect();
     unsafe {
         MessageBoxW(
             None,

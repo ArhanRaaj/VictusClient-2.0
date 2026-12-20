@@ -18,7 +18,7 @@ pub enum TermsCommand {
     Show,
     /// Accept the current terms
     Accept,
-    /// Decline the terms, which turns off Polyfrost's online services
+    /// Decline the terms, which turns off VictusCloud's online services
     Decline,
 }
 
@@ -77,7 +77,7 @@ pub(super) async fn accept_terms(
     out.line(format!("{} Accepted the terms", good("✓")));
     if was_declined {
         out.line(dim(
-            "OneClient reconnects to Polyfrost services the next time it starts",
+            "VictusClient reconnects to VictusCloud services the next time it starts",
         ));
     }
     Ok(())
@@ -106,7 +106,7 @@ pub(super) async fn decline_terms(state: &LauncherState, out: &Output) -> anyhow
     })
     .await?;
     ipc::send(IpcCommand::DeclineTerms);
-    out.line("Declined the terms, Polyfrost's online services are off");
+    out.line("Declined the terms, VictusCloud's online services are off");
     Ok(())
 }
 
@@ -157,7 +157,7 @@ pub(super) fn info(out: &Output) -> anyhow::Result<()> {
 
     let lines = [
         format!(
-            "OneClient v{} ({})",
+            "VictusClient v{} ({})",
             env!("CARGO_PKG_VERSION"),
             if cfg!(debug_assertions) {
                 "debug"
@@ -178,7 +178,7 @@ pub(super) fn info(out: &Output) -> anyhow::Result<()> {
 pub(super) async fn update(host: Host, out: &Output) -> anyhow::Result<()> {
     if host == Host::Gui {
         ipc::send(IpcCommand::CheckUpdate);
-        out.line("OneClient is checking for updates and will offer to install one");
+        out.line("VictusClient is checking for updates and will offer to install one");
         return Ok(());
     }
 
@@ -186,18 +186,18 @@ pub(super) async fn update(host: Host, out: &Output) -> anyhow::Result<()> {
     match found {
         Some(update) => {
             out.line(format!(
-                "{} OneClient {} is out, you have {}",
+                "{} VictusClient {} is out, you have {}",
                 good("Update:"),
                 update.version,
                 env!("CARGO_PKG_VERSION")
             ));
             out.line(format!(
-                "Open OneClient to install it, or download it from {}",
+                "Open VictusClient to install it, or download it from {}",
                 accent(crate::update::RELEASES_URL)
             ));
         }
         None => out.line(format!(
-            "OneClient {} is up to date",
+            "VictusClient {} is up to date",
             env!("CARGO_PKG_VERSION")
         )),
     }

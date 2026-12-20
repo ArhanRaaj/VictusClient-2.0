@@ -458,7 +458,7 @@ async fn status(
                 out.line(dim(format!(
                     "  {} export with {}",
                     match status.options.mode {
-                        ExportMode::OneClient => "OneClient",
+                        ExportMode::OneClient => "VictusClient",
                         ExportMode::Compatibility => "Compatible",
                     },
                     settings_label(&status.options.settings)

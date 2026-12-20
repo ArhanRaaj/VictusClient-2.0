@@ -68,7 +68,7 @@ pub enum ImportCommand {
         #[arg(long)]
         force: bool,
     },
-    /// Copy an old OneClient's or the vanilla launcher's game folder into OneClient
+    /// Copy an old VictusClient's or the vanilla launcher's game folder into VictusClient
     Run {
         /// Folder name, see `import detect`
         folder: String,
@@ -88,7 +88,7 @@ pub fn is_set_up() -> bool {
 pub async fn prepare_setup(args: &SetupArgs) -> anyhow::Result<()> {
     if is_set_up() {
         if args.data_dir.is_some() {
-            bail!("OneClient is already set up, move its data with `oneclient storage move`");
+            bail!("VictusClient is already set up, move its data with `oneclient storage move`");
         }
         return Ok(());
     }
@@ -104,11 +104,11 @@ pub(super) async fn run(
     out: &Output,
 ) -> anyhow::Result<()> {
     if host == Host::Gui {
-        bail!("OneClient is open, so it is already set up");
+        bail!("VictusClient is open, so it is already set up");
     }
     out.line(format!(
         "{} in {}",
-        heading("Setting up OneClient"),
+        heading("Setting up VictusClient"),
         paths::data_dir()?.display()
     ));
 
@@ -148,7 +148,7 @@ pub(super) async fn run(
     if !args.skip_login && state.auth.list_accounts().await.is_empty() {
         let prompt = Prompt::new(
             "Sign in to Minecraft?",
-            "OneClient needs a Microsoft account to play.",
+            "VictusClient needs a Microsoft account to play.",
         )
         .option(Choice::primary("setup.login", "Sign in"), ())
         .dismiss("Later");
@@ -182,7 +182,7 @@ pub(super) async fn run(
     .await?;
 
     out.line(format!(
-        "{} OneClient is ready with {} clusters, play one with `oneclient cluster <cluster> launch`",
+        "{} VictusClient is ready with {} clusters, play one with `oneclient cluster <cluster> launch`",
         good("✓"),
         state.clusters.list().await?.len()
     ));
@@ -200,7 +200,7 @@ async fn terms(state: &LauncherState, accept: bool, out: &Output) -> anyhow::Res
             let prompt = Prompt::new(
             "Terms of service",
             format!(
-                "Read them at {} or with `oneclient terms show`. Declining turns off Polyfrost's online services.",
+                "Read them at {} or with `oneclient terms show`. Declining turns off VictusCloud's online services.",
                 document.terms_url()
             ),
         )
@@ -445,7 +445,7 @@ pub(super) async fn import_command(
             }
             if !is_mrpack {
                 oneclient_content::modpacks::detect_format(&path).await.map_err(|_| {
-                    anyhow!("this file isn't a OneClient, Prism Launcher, MultiMC or CurseForge export")
+                    anyhow!("this file isn't a VictusClient, Prism Launcher, MultiMC or CurseForge export")
                 })?;
             }
             super::modpack::install(state, ModpackSource::File(path), None, scan, force, out)
@@ -454,7 +454,7 @@ pub(super) async fn import_command(
         }
         ImportCommand::Run { folder, dedicated } => {
             let Some(detection) = oneclient_core::detect_migration().await? else {
-                out.line("No old OneClient or vanilla launcher game folders were found");
+                out.line("No old VictusClient or vanilla launcher game folders were found");
                 return Ok(());
             };
             let instance = detection
@@ -490,7 +490,7 @@ async fn import_external(
     for instance in instances {
         if let Some(loader) = &instance.unsupported_loader {
             out.error(warn(format!(
-                "Skipping {}, it uses {loader} which OneClient can't run",
+                "Skipping {}, it uses {loader} which VictusClient can't run",
                 instance.name
             )));
             failed += 1;

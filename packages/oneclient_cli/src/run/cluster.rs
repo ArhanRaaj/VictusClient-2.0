@@ -177,7 +177,7 @@ pub enum ClusterCommand {
         #[arg(skip)]
         cluster: String,
     },
-    /// Save a cluster as a .mrpack that OneClient and other launchers can open
+    /// Save a cluster as a .mrpack that VictusClient and other launchers can open
     Export {
         #[arg(skip)]
         cluster: String,
@@ -221,7 +221,7 @@ pub enum ClusterCommand {
 
 #[derive(Debug, Clone, Default, Args, Serialize, Deserialize)]
 pub struct ExportArgs {
-    /// Put every file in so launchers without OneClient's bundles can use it
+    /// Put every file in so launchers without VictusClient's bundles can use it
     #[arg(long)]
     pub compatible: bool,
     /// Include the cluster's settings files, like options.txt and mod configs
@@ -289,7 +289,7 @@ pub enum ListFilter {
 
 #[derive(Debug, Clone, Copy, ValueEnum, Serialize, Deserialize)]
 pub enum Kind {
-    /// OneClient's curated setup with bundles
+    /// VictusClient's curated setup with bundles
     Oneclient,
     Vanilla,
     Modded,
@@ -323,7 +323,7 @@ pub struct CreateArgs {
     /// Vanilla or modded by default, depending on the loader
     #[arg(short, long, value_enum)]
     pub kind: Option<Kind>,
-    /// Bundles to take, for OneClient clusters, see `bundle available`
+    /// Bundles to take, for VictusClient clusters, see `bundle available`
     #[arg(short, long = "bundle")]
     pub bundles: Vec<String>,
     #[arg(short, long)]
@@ -333,7 +333,7 @@ pub struct CreateArgs {
     /// Image to use as the cover
     #[arg(long)]
     pub cover: Option<PathBuf>,
-    /// Give a OneClient cluster its own game folder instead of the shared one
+    /// Give a VictusClient cluster its own game folder instead of the shared one
     #[arg(long)]
     pub dedicated: bool,
     /// Download the game files now instead of on first launch
@@ -1032,7 +1032,7 @@ async fn info(
         None => format!("{:?}", cluster.stage),
     };
     let kind = match cluster.kind {
-        ClusterKind::OneClient => "OneClient",
+        ClusterKind::OneClient => "VictusClient",
         ClusterKind::Vanilla => "Vanilla",
         ClusterKind::Modded => "Modded",
     };
@@ -1119,7 +1119,7 @@ async fn create(state: &Arc<LauncherState>, args: CreateArgs, out: &Output) -> a
         None => ClusterKind::Vanilla,
     };
     if !args.bundles.is_empty() && kind != ClusterKind::OneClient {
-        bail!("bundles only apply to OneClient clusters, add --kind oneclient");
+        bail!("bundles only apply to VictusClient clusters, add --kind oneclient");
     }
     let mut selected = HashSet::new();
     if kind == ClusterKind::OneClient {

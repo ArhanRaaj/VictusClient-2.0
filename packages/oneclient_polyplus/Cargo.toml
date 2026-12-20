@@ -1,6 +1,6 @@
 [package]
 name = "oneclient_polyplus"
-description = "Poly+ playtime reporting"
+description = "Vic+ playtime reporting"
 version.workspace = true
 license.workspace = true
 edition.workspace = true
