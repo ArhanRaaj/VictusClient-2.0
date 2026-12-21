@@ -45,12 +45,12 @@ pub(super) fn sidebar(
         .vertical()
         .width(Size::px(SIDEBAR_W))
         .min_width(Size::px(SIDEBAR_W))
-        .spacing(12.)
+        .spacing(16.)
         .child(
             rect()
                 .vertical()
                 .width(Size::fill())
-                .corner_radius(rounded(12.))
+                .corner_radius(rounded(20.))
                 .overflow(Overflow::Clip)
                 .background(colors::page_elevated())
                 .border(border_all_color(1., colors::component_border()))
@@ -58,22 +58,14 @@ pub(super) fn sidebar(
                     rect()
                         .width(Size::fill())
                         .overflow(Overflow::Clip)
-                        .child(PackageBanner::new(project.icon_url.clone(), 110.)),
+                        .child(PackageBanner::new(project.icon_url.clone(), 132.)),
                 )
                 .child(
                     rect()
                         .vertical()
                         .width(Size::fill())
-                        .padding(Gaps::new_all(12.))
+                        .padding(Gaps::new_all(14.))
                         .spacing(8.)
-                        .child(
-                            label()
-                                .text(project.name.clone())
-                                .font_size(text_size(18.))
-                                .font_weight(FontWeight::BOLD)
-                                .max_lines(2)
-                                .color(colors::fg_primary()),
-                        )
                         .child(ProviderTag {
                             text: tf(
                                 "oneclient.browser.package.sidebar.provider",
@@ -82,15 +74,6 @@ pub(super) fn sidebar(
                             provider: project.provider,
                             url: project.web_url(),
                             confirm,
-                        })
-                        .maybe(!project.summary.is_empty(), |el| {
-                            el.child(
-                                label()
-                                    .text(project.summary.clone())
-                                    .font_size(text_size(12.))
-                                    .max_lines(4)
-                                    .color(colors::fg_secondary()),
-                            )
                         })
                         .child(
                             rect()
@@ -246,16 +229,17 @@ fn card_spaced(title: &str, rows: Vec<Element>, spacing: f32) -> impl IntoElemen
         .vertical()
         .width(Size::fill())
         .spacing(spacing)
-        .padding(Gaps::new_all(16.))
-        .corner_radius(rounded(12.))
+        .padding(Gaps::new_all(18.))
+        .corner_radius(rounded(20.))
         .background(colors::page_elevated())
         .border(border_all_color(1., colors::component_border()))
         .child(
             label()
-                .text(title.to_string())
-                .font_size(text_size(13.))
+                .text(title.to_uppercase())
+                .font_size(text_size(11.))
                 .font_weight(FontWeight::BOLD)
-                .color(colors::fg_primary()),
+                .letter_spacing(1.2)
+                .color(colors::fg_secondary()),
         )
         .children(rows)
         .into_element()

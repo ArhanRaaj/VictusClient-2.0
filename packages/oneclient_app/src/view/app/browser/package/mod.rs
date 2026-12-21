@@ -6,7 +6,7 @@ use oneclient_content::packages::{ContentType, GameLoader, ProviderId};
 use oneclient_core::clusters::ModpackSource;
 
 use crate::components::{
-    BundledInstallWarning, PendingBundledInstall, ScrollArea, use_shared_delete,
+    BundledInstallWarning, PendingBundledInstall, ScrollArea, stage_hero, use_shared_delete,
 };
 use crate::hooks::{
     ALL_VERSIONS, VERSIONS_PAGE_SIZE, bundle_overrides_map, bundles_with_status_items,
@@ -16,7 +16,7 @@ use crate::hooks::{
     use_package_versions_when, version_list, versions_total,
 };
 use crate::hooks::{query_error, query_is_loading, settled_or_loading, use_cluster, use_clusters};
-use crate::i18n::tf;
+use crate::i18n::{t, tf};
 use crate::install::IncompatibleMode;
 use crate::theme::{colors, rounded, text_size};
 use crate::ui::border_all_color;
@@ -302,6 +302,21 @@ impl Component for BrowserPackage {
         .filter(|_| !is_datapack);
 
         let project = project_detail(&project_query);
+        let hero = match &project {
+            Some(detail) => stage_hero(
+                tf(
+                    "oneclient.browser.package.eyebrow",
+                    &[&detail.content_type, &detail.provider],
+                ),
+                detail.name.clone(),
+                detail.summary.clone(),
+            ),
+            None => stage_hero(
+                t("oneclient.browser.index.eyebrow"),
+                t("oneclient.browser.package.loading"),
+                "",
+            ),
+        };
 
         let mut installer = Installer {
             dispatch: dispatch.clone(),
@@ -458,7 +473,13 @@ impl Component for BrowserPackage {
                     .height(Size::fill())
                     .reset_key(current as u64)
                     .padding(Gaps::new(0., SCROLLBAR_GUTTER, 0., 0.))
-                    .children([row]),
+                    .children([rect()
+                        .vertical()
+                        .width(Size::fill())
+                        .spacing(22.)
+                        .child(hero)
+                        .child(row)
+                        .into_element()]),
             )
             .maybe_child(remove_dialog)
             .maybe_child(world_prompt.read().is_some().then(|| WorldInstallPrompt {

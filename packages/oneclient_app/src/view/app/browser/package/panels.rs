@@ -81,8 +81,8 @@ impl Component for MarkdownPanel {
     fn render(&self) -> impl IntoElement {
         rect()
             .width(Size::fill())
-            .padding(Gaps::new_all(20.))
-            .corner_radius(rounded(12.))
+            .padding(Gaps::new_all(22.))
+            .corner_radius(rounded(20.))
             .background(colors::page_elevated())
             .border(border_all_color(1., colors::component_border()))
             .child(
@@ -270,8 +270,8 @@ fn version_row(
         .cross_align(Alignment::Center)
         .spacing(12.)
         .content(Content::Flex)
-        .padding(Gaps::new_all(12.))
-        .corner_radius(rounded(10.))
+        .padding(Gaps::new_all(14.))
+        .corner_radius(rounded(14.))
         .background(colors::page_elevated())
         .border(border_all_color(1., colors::component_border()))
         .child(release_badge(v.release_type))

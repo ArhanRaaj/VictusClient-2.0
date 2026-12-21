@@ -457,6 +457,7 @@
   "oneclient.browser.modpack_prompt.release.beta": "Beta",
   "oneclient.browser.modpack_prompt.version.description": "This modpack is made for several Minecraft versions. Pick the one to install.",
   "oneclient.browser.modpack_prompt.version.title": "Which Minecraft version?",
+  "oneclient.browser.package.eyebrow": "%s \u00b7 %s",
   "oneclient.browser.package.gallery.image": "Image %s",
   "oneclient.browser.package.gallery.loading": "Loading image...",
   "oneclient.browser.package.gallery.position": "%s of %s",

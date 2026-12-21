@@ -10,7 +10,8 @@ use super::{resettable, settings_page};
 use crate::Route;
 use crate::components::{
     Button, Dropdown, Icon, IconType, OverlayPopup, StageStat, onedrive_warning,
-    open_folder_button, stage_eyebrow, stage_group, stage_group_row, stage_stat_strip, toggle,
+    open_folder_button, stage_eyebrow, stage_group, stage_group_row, stage_split_header,
+    stage_stat_strip, toggle,
 };
 use crate::hooks::{
     Actions, DiscardLeftoversKeys, mutation_error, mutation_is_running, try_leftovers,
@@ -251,6 +252,11 @@ impl Component for SettingsLauncher {
         ];
 
         settings_page()
+            .child(stage_split_header(
+                t("oneclient.settings.launcher.eyebrow"),
+                t("oneclient.settings.launcher.header.title"),
+                t("oneclient.settings.launcher.header.subtitle"),
+            ))
             .child(stage_stat_strip(overview))
             .child(settings_section(
                 t("oneclient.settings.launcher.section.general"),
